@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --background: #fdfdfb;
+  --foreground: #1f1f1f;
+  --card: #ffffff;
+  --card-foreground: #1f1f1f;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f1f;
+  --primary: #00a28f;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f2;
+  --secondary-foreground: #1f1f1f;
+  --muted: #f4f4f2;
+  --muted-foreground: #1f1f1f80;
+  --accent: #00a28f14;
+  --accent-foreground: #1f1f1f;
+  --destructive: #dc2626;
+  --border: rgba(31, 31, 31, 0.2);
+  --input: rgba(31, 31, 31, 0.2);
+  --ring: #00a28f;
+  --radius: 0.5rem;
+  --ca-teal: #00a28f;
+  --ca-teal-hover: #008f7e;
+  --ca-canvas: #fdfdfb;
+  --ca-ink: #1f1f1f;
+  --ca-hero-text: #fbfbfb;
+  --ca-option-bg: rgba(202, 202, 202, 0.3);
+  --ca-option-border: rgba(31, 31, 31, 0.2);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ca-teal: var(--ca-teal);
+  --color-ca-teal-hover: var(--ca-teal-hover);
+  --color-ca-canvas: var(--ca-canvas);
+  --color-ca-ink: var(--ca-ink);
+  --color-ca-hero-text: var(--ca-hero-text);
+  --color-ca-option-bg: var(--ca-option-bg);
+  --color-ca-option-border: var(--ca-option-border);
+  --font-inter: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-pp-eiko: var(--font-pp-eiko), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-pp-eiko), Georgia, serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply h-full bg-ca-canvas text-ca-ink antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply font-inter;
+  }
+}
+
+@layer components {
+  .ca-hero-bg {
+    @apply relative min-h-dvh bg-[#070911] bg-cover bg-center bg-no-repeat;
+  }
+
+  .ca-eyebrow {
+    @apply font-inter text-[10px] md:text-[16px] font-light md:font-normal leading-normal tracking-[2px] md:tracking-[3.2px] uppercase text-[#1F1F1F] opacity-50;
+  }
+
+  .ca-question-title {
+    @apply font-inter text-[22px] md:text-[42px] font-medium leading-[1.35] md:leading-[1.3] text-ca-ink;
+  }
+
+  .ca-hero-title {
+    @apply font-pp-eiko text-[44px] md:text-[60px] font-medium leading-[1.20] md:leading-[60px] tracking-[-0.02em] text-ca-hero-text;
+  }
+
+  .ca-option-surface {
+    @apply bg-ca-option-bg border border-ca-option-border rounded-lg text-ca-ink transition-colors hover:border-ca-teal/60 hover:bg-ca-teal/10;
+  }
+
+  .ca-option-selected {
+    @apply bg-ca-teal border-ca-teal text-white hover:bg-ca-teal-hover hover:border-ca-teal-hover;
+  }
+
+  [data-slot="radio-group-item"][data-state="checked"],
+  [data-slot="toggle-group-item"][data-state="on"],
+  [data-slot="toggle-group-item"][aria-checked="true"] {
+    background-color: var(--ca-teal) !important;
+    border-color: var(--ca-teal) !important;
+    color: #ffffff !important;
+  }
+
+  .ca-underline-input {
+    @apply block w-full border-0 border-b border-[#1f1f1f]/30 rounded-none bg-transparent px-0 font-inter font-light text-ca-ink shadow-none outline-none focus-visible:border-ca-teal focus-visible:ring-0;
+    /* Keep typed text + placeholder on the same size/line box so the caret lines up */
+    font-size: 14px;
+    line-height: 1.2;
+    padding-block: 0.5rem;
+    @apply placeholder:font-light placeholder:text-[#1F1F1F]/30;
+  }
+
+  .ca-underline-input::placeholder {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  @media (min-width: 768px) {
+    .ca-underline-input {
+      font-size: 24px;
+      @apply placeholder:text-[#1f1f1f]/35;
+    }
+  }
+
+  .ca-footer-text {
+    @apply text-[10px] md:text-[15px] text-center leading-normal;
+  }
+
+  /* Hide scrollbar while keeping scroll */
+  .no-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
