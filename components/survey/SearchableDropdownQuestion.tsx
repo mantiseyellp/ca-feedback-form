@@ -84,8 +84,9 @@ export function SearchableDropdownQuestion({
             ) : (
               <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-[#1f1f1f]/10 px-2.5 py-1 text-xs md:text-sm font-normal text-ca-ink/60">
                 {selected.length} selected
-                <button
-                  type="button"
+                <span
+                  role="button"
+                  tabIndex={0}
                   aria-label="Clear selection"
                   className="rounded-sm p-0.5 hover:bg-[#1f1f1f]/10 hover:text-ca-ink"
                   onClick={(event) => {
@@ -93,19 +94,33 @@ export function SearchableDropdownQuestion({
                     event.stopPropagation();
                     onChange([]);
                   }}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onChange([]);
+                  }}
                 >
                   <XIcon className="size-3 md:size-3.5" />
-                </button>
+                </span>
               </span>
             )}
             <ChevronDownIcon className="size-5 shrink-0 opacity-70" />
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className="border-ca-option-border bg-ca-option-bg p-0 text-ca-ink shadow-none"
+          side="bottom"
+          avoidCollisions={false}
+          onOpenAutoFocus={(event) => {
+            // Don't focus the search field on phones, or the keyboard steals the first option tap.
+            if (window.matchMedia("(max-width: 767px)").matches) {
+              event.preventDefault();
+            }
+          }}
+          className="border-ca-option-border bg-[#efefef] p-0 text-ca-ink shadow-none"
           align="start"
         >
-          <Command className="bg-ca-option-bg text-ca-ink">
+          <Command className="bg-[#efefef] text-ca-ink">
             <CommandInput
               placeholder="Search..."
               className="font-inter text-base md:text-lg text-ca-ink placeholder:text-ca-ink/40"

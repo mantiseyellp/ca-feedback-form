@@ -21,12 +21,22 @@ import {
   type SurveyValues,
 } from "@/lib/survey-config";
 import { submitSurvey } from "@/lib/submit-survey";
+import {
+  readSurveyDraft,
+  writeSurveyDraft,
+  type SurveyScreen,
+} from "@/lib/survey-draft";
 
-type Screen = "welcome" | "survey" | "thankyou";
+// type Screen = "welcome" | "survey" | "thankyou";
 
 export function AnnualSurveyForm() {
-  const [screen, setScreen] = React.useState<Screen>("welcome");
+  // In-memory only. A refresh always reopened the welcome screen at step 0.
+  // const [screen, setScreen] = React.useState<Screen>("welcome");
+  // const [step, setStep] = React.useState(0);
+  const [screen, setScreen] = React.useState<SurveyScreen>("welcome");
   const [step, setStep] = React.useState(0);
+  // Stays false until the sessionStorage draft is read, so the empty default is not saved over it.
+  const [hasHydrated, setHasHydrated] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -42,6 +52,56 @@ export function AnnualSurveyForm() {
   const values = { ...surveyDefaultValues, ...watchedValues };
   const question = QUESTIONS[step];
   const isLastStep = step === QUESTIONS.length - 1;
+
+  // Read the draft once the page is really open. A pasted URL is prerendered,
+  // and sessionStorage during that prerender leaves the first paint stuck.
+  React.useLayoutEffect(() => {
+    let cancelled = false;
+
+    const restore = () => {
+      if (cancelled) return;
+      const saved = readSurveyDraft();
+      if (saved) {
+        setScreen(saved.screen);
+        setStep(saved.step);
+        form.reset(saved.values);
+      }
+      setHasHydrated(true);
+    };
+
+    const page = document as Document & { prerendering?: boolean };
+    if (page.prerendering) {
+      document.addEventListener("prerenderingchange", restore, { once: true });
+      return () => {
+        cancelled = true;
+        document.removeEventListener("prerenderingchange", restore);
+      };
+    }
+
+    restore();
+    return () => {
+      cancelled = true;
+    };
+  }, [form]);
+
+  React.useEffect(() => {
+    if (!hasHydrated) return;
+
+    if (screen === "thankyou") {
+      writeSurveyDraft({
+        screen: "thankyou",
+        step: 0,
+        values: surveyDefaultValues,
+      });
+      return;
+    }
+
+    writeSurveyDraft({
+      screen,
+      step,
+      values: form.getValues(),
+    });
+  }, [form, hasHydrated, screen, step, values]);
 
   const goToStep = React.useCallback((nextStep: number) => {
     setError(null);
@@ -62,7 +122,16 @@ export function AnnualSurveyForm() {
     setIsSubmitting(true);
     try {
       await submitSurvey(form.getValues());
+      // setScreen("thankyou");
+      // Answers leave this tab. Thank-you is the only thing kept for a refresh.
+      form.reset(surveyDefaultValues);
+      setStep(0);
       setScreen("thankyou");
+      writeSurveyDraft({
+        screen: "thankyou",
+        step: 0,
+        values: surveyDefaultValues,
+      });
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -134,9 +203,9 @@ export function AnnualSurveyForm() {
       onPrev={handlePrev}
       onNext={handleNext}
       canGoPrev={step > 0}
-      canGoNext={!isLastStep || !isSubmitting}
+      canGoNext={!isLastStep}
     >
-      <div className="flex w-full max-w-240 flex-col items-start gap-8 md:gap-12">
+      <div className="flex w-full max-w-240 flex-col items-start gap-8 md:mx-auto md:gap-12">
         <QuestionHeader
           number={question.questionNumber}
           prompt={question.prompt}

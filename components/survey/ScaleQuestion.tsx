@@ -22,11 +22,18 @@ export function ScaleQuestion({
   const isNps = max - min >= 9;
 
   return (
-    <div className="flex w-full max-w-240 flex-col items-center gap-3">
+    <div
+      className={cn(
+        "flex w-full max-w-240 flex-col gap-3",
+        isNps ? "items-start" : "items-center",
+      )}
+    >
       <div
         className={cn(
-          "flex w-full items-center justify-center gap-2",
-          isNps ? "flex-col md:flex-row" : "flex-col md:flex-row",
+          "flex w-full gap-2 flex-col md:flex-row",
+          isNps
+            ? "items-start justify-start md:items-center"
+            : "items-center justify-center",
         )}
       >
         {lowLabel ? (
@@ -42,7 +49,7 @@ export function ScaleQuestion({
           }}
           className={cn(
             isNps
-              ? "grid grid-cols-5 md:flex md:flex-wrap"
+              ? "inline-grid grid-cols-5 justify-start md:flex md:w-auto md:flex-wrap md:justify-start"
               : "flex flex-wrap",
           )}
         >

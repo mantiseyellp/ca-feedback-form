@@ -46,28 +46,20 @@ export function toSurveyPayload(values: SurveyValues): SurveyPayload {
   };
 }
 
+const SURVEY_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbwMPYiDexqlA3zi7szlLuJbfOCG2_G-I353gqK5X6lPkcRvkR0j6COLPAezISlsvbXh/exec";
+
 export async function submitSurvey(values: SurveyValues) {
   const payload = toSurveyPayload(values);
-  const endpoint = process.env.NEXT_PUBLIC_SURVEY_WEBHOOK_URL;
 
-  if (!endpoint) {
-    console.info("Survey payload (webhook not configured)", payload);
-    return { ok: true, payload };
-  }
-
-  const formData = new FormData();
-  Object.entries(payload).forEach(([key, value]) => {
-    formData.append(key, value);
-  });
-
-  const response = await fetch(endpoint, {
+  // The Google script reads a plain JSON body. Its reply cannot be read
+  // from the browser, so a completed request is treated as saved.
+  await fetch(SURVEY_ENDPOINT, {
     method: "POST",
-    body: formData,
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
   });
-
-  if (!response.ok) {
-    throw new Error("Unable to submit the survey. Please try again.");
-  }
 
   return { ok: true, payload };
 }

@@ -84,11 +84,17 @@ function CommandGroup({
 
 function CommandItem({
   className,
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
+      onPointerDown={(event) => {
+        // Keep the search field focused so the first tap selects instead of only closing the keyboard.
+        event.preventDefault();
+        onPointerDown?.(event);
+      }}
       className={cn(
         "relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none select-none data-[selected=true]:bg-ca-teal/10 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 whitespace-normal",
         className,

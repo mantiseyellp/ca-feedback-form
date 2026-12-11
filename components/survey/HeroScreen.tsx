@@ -44,7 +44,7 @@ export function HeroScreen({
         Figma mobile (1:617): logo ≈70px below status bar, contact ≈12–15px above home area.
         Three-row flex keeps logo/footer pinned and centers content in the space between.
       */}
-      <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-16 pb-3 md:pt-32 md:pb-20">
+      <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-16 pb-4 md:pt-32 md:pb-20">
         <div className="shrink-0">
           <img
             src={assetPath("/images/ca-logo-dark-bg.svg")}
@@ -65,7 +65,7 @@ export function HeroScreen({
                 alt=""
                 width={124}
                 height={124}
-                className="mt-8 size-[46px] md:mt-12 md:size-[124px]"
+                className="mt-10 size-[46px] md:mt-16 md:size-[124px]"
               />
             ) : null}
 

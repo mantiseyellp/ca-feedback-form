@@ -35,6 +35,7 @@ export function StepNavigation({
         onClick={onNext}
         disabled={!canGoNext}
         aria-label="Next question"
+        className={!canGoNext ? "opacity-20" : ""}
       >
         <ChevronDown className="size-5 md:size-6" />
       </Button>

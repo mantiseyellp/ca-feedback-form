@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-
 import { Progress } from "@/components/ui/progress";
 import { SectionChevronIcon } from "@/components/survey/SectionChevronIcon";
 import { StepNavigation } from "@/components/survey/StepNavigation";
@@ -27,19 +25,38 @@ export function SurveyShell({
   canGoNext: boolean;
 }) {
   const currentSection = SECTIONS[sectionIndex];
+  const waveTexture = {
+    backgroundImage: `url(${assetPath("/images/wave-texture-light.jpg")})`,
+  };
+  const navigation = (
+    <StepNavigation
+      onPrev={onPrev}
+      onNext={onNext}
+      canGoPrev={canGoPrev}
+      canGoNext={canGoNext}
+    />
+  );
 
   return (
-    <section className="relative min-h-dvh overflow-hidden bg-ca-canvas text-ca-ink">
-      <Image
-        src={assetPath("/images/wave-texture-light.jpg")}
-        alt=""
-        fill
-        className="pointer-events-none z-0 object-cover opacity-[0.04]"
-        priority
+    <section className="no-scroll relative h-dvh overflow-x-hidden overflow-y-auto bg-ca-canvas text-ca-ink md:overflow-hidden">
+      {/* Desktop fills the window. Mobile uses the scrolling column below so the footer stays covered. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 hidden bg-cover bg-center opacity-[0.04] md:block"
+        style={waveTexture}
       />
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1440px] flex-col px-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] pt-[max(--spacing(4),env(safe-area-inset-top))] md:h-full md:px-[100px] md:pb-17 md:pt-17">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center opacity-[0.04] md:hidden"
+          style={waveTexture}
+        />
+        {/* Mobile only: bar above the section title. Desktop bar stays under the title. */}
+        <div className="mb-6 w-full shrink-0 md:hidden">
+          <Progress value={progress} />
+        </div>
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col px-4 pb-[max(--spacing(5),env(safe-area-inset-bottom))] pt-[max(--spacing(4),env(safe-area-inset-top))] md:px-37 md:pb-17 md:pt-17">
-        <div className="relative">
+        <div className="relative shrink-0">
           <img
             src={assetPath("/images/ca-logo-light-bg.svg")}
             alt="Client Associates"
@@ -60,22 +77,22 @@ export function SurveyShell({
           </header>
 
           {/* pr-52 = logo (~161px / 40) + gap-12 (~48px) so the bar stops short of the logo */}
-          <div className="mt-4 w-full md:mt-5 md:pr-52">
+          <div className="mt-5 hidden w-full md:block md:pr-52">
             <Progress value={progress} />
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col items-center justify-center py-10 md:py-16">
-          {children}
+        {/* Mobile: the whole column scrolls. Desktop keeps the question area in the viewport. */}
+        <div className="flex w-full flex-1 flex-col md:min-h-0 md:overflow-y-auto">
+          <div className="flex w-full flex-1 flex-col items-center justify-center gap-12 py-6 md:min-h-full md:gap-0 md:py-16">
+            {/* Shell is 16px. Extra 24px here makes the question block 40px on mobile. */}
+            <div className="w-full px-6 md:px-0">{children}</div>
+            <div className="md:hidden">{navigation}</div>
+          </div>
         </div>
 
-        <div className="mt-auto flex flex-col items-center gap-30 pb-2 md:gap-14">
-          <StepNavigation
-            onPrev={onPrev}
-            onNext={onNext}
-            canGoPrev={canGoPrev}
-            canGoNext={canGoNext}
-          />
+        <div className="flex shrink-0 flex-col items-center md:gap-14 md:pb-2">
+          <div className="hidden md:block">{navigation}</div>
           <SupportFooter theme="light" />
         </div>
       </div>
