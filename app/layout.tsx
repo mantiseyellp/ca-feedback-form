@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { assetPath } from "@/lib/utils";
 import "./globals.css";
 
@@ -18,6 +19,10 @@ const ppEiko = localFont({
   display: "swap",
   variable: "--font-pp-eiko",
 });
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Client Associates — Annual Client Feedback Survey",
@@ -49,9 +54,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${ppEiko.variable} h-full antialiased`}
+      className={`${inter.variable} ${ppEiko.variable} ca-chrome-dark h-full antialiased`}
     >
       <body className="min-h-full font-inter antialiased bg-ca-canvas text-ca-ink">
+        <Script id="ca-mobile-chrome-color" strategy="beforeInteractive">
+          {`(function(){try{var screen="welcome";var raw=sessionStorage.getItem("ca-annual-survey-draft");if(raw){var data=JSON.parse(raw);if(data&&data.version===1&&(data.screen==="welcome"||data.screen==="survey"||data.screen==="thankyou"))screen=data.screen;}var dark=screen!=="survey";var root=document.documentElement;root.classList.toggle("ca-chrome-dark",dark);root.classList.toggle("ca-chrome-light",!dark);var meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.setAttribute("name","theme-color");document.head.appendChild(meta);}meta.setAttribute("media","(max-width: 767px)");meta.setAttribute("content",dark?"#070911":"#fdfdfb");}catch(e){}})();`}
+        </Script>
         {children}
       </body>
     </html>

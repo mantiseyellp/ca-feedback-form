@@ -6,7 +6,9 @@ import {
 
 // Unfinished survey only. sessionStorage keeps screen, step, and answers
 // for this tab, survives a refresh, and is dropped when the tab closes.
-// A submitted response is posted by submitSurvey, not stored here.
+// Thank-you stays in memory. A refresh of that screen has no draft, so it
+// opens welcome. A submitted response is posted by submitSurvey, not stored here.
+// Previous behavior: thank-you was the only thing kept for a refresh.
 const SURVEY_DRAFT_KEY = "ca-annual-survey-draft";
 const DRAFT_VERSION = 1;
 
@@ -77,6 +79,13 @@ export function readSurveyDraft(): SurveyDraft | null {
     const parsed = JSON.parse(raw) as Partial<SurveyDraft>;
     if (parsed.version !== DRAFT_VERSION || !isScreen(parsed.screen)) return null;
 
+    // A finished survey is not resumed. Drop the marker and start at welcome.
+    // Previous behavior: a stored thank-you screen was restored on refresh.
+    if (parsed.screen === "thankyou") {
+      sessionStorage.removeItem(SURVEY_DRAFT_KEY);
+      return null;
+    }
+
     const step =
       typeof parsed.step === "number" && Number.isInteger(parsed.step)
         ? parsed.step
@@ -98,4 +107,9 @@ export function writeSurveyDraft(draft: Omit<SurveyDraft, "version">) {
 
   const payload: SurveyDraft = { version: DRAFT_VERSION, ...draft };
   sessionStorage.setItem(SURVEY_DRAFT_KEY, JSON.stringify(payload));
+}
+
+export function clearSurveyDraft() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(SURVEY_DRAFT_KEY);
 }

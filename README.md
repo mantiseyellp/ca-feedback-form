@@ -1,5 +1,10 @@
 # Patch Notes
 
+## 14 Dec 2026 (Manasi)(2)
+
+- Green color hex is changed to #13A28F as previous one was not same in globals
+- For mobile moved the Question-option closer to header & moved the up down buttons closer to Contact us text
+
 ## 14 Dec 2026 (Manasi)
 
 - Welcome and thank you: logo sits the same distance from the top as Contact us does from the bottom (16px mobile, 68px desktop)

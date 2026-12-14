@@ -23,23 +23,27 @@ export function HeroScreen({
   showSuccessIcon?: boolean;
 }) {
   return (
-    <section className="ca-hero-bg relative min-h-dvh overflow-hidden text-ca-hero-text">
+    <>
       {/*
-        Figma mobile (1:619) uses the landscape wave photo, rotated to fill the
-        screen, then a full-bleed wash (1:620): #040406 through 25.886% of the
-        height, fading to #192b6d, at 90% opacity. Desktop is unchanged.
+        Fixed to the large viewport so mobile Safari paints this behind the
+        status bar and down to the toolbar. 100dvh stops short of both.
+        Desktop never renders this layer.
       */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden md:hidden">
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-dvh w-full overflow-hidden md:hidden"
+        style={{ height: "100lvh" }}
+      >
         <img
           src={assetPath("/images/survey-feedback-form-wave.jpg")}
           alt=""
-          className="absolute top-1/2 left-1/2 h-[100vw] w-[100dvh] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 object-cover"
+          className="absolute top-1/2 left-1/2 h-[100vw] w-[100lvh] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 object-cover"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-90 [background-image:linear-gradient(to_bottom,#040406_25.886%,#192b6d)]"
         />
       </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] opacity-90 md:hidden [background-image:linear-gradient(to_bottom,#040406_25.886%,#192b6d)]"
-      />
+      <section className="ca-hero-bg relative z-10 min-h-dvh overflow-hidden text-ca-hero-text">
       <Image
         src={assetPath("/images/survey-feedback-form-bg-desktop.jpg")}
         alt=""
@@ -52,8 +56,10 @@ export function HeroScreen({
         Logo inset matches the Contact us inset: 16px on mobile, 68px on desktop.
         Three-row flex keeps logo and footer pinned and centers content between them.
         Welcome and thank you both use this shell.
+        Mobile inset tried at 20px:
+        px-[20px] pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] md:px-6
       */}
-      <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-4 pb-4 md:pt-17 md:pb-17">
+      <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-[max(--spacing(4),env(safe-area-inset-top))] pb-[max(--spacing(4),env(safe-area-inset-bottom))] md:pt-17 md:pb-17">
         <div className="shrink-0">
           <img
             src={assetPath("/images/ca-logo-dark-bg.svg")}
@@ -64,13 +70,7 @@ export function HeroScreen({
           />
         </div>
 
-        <div
-          className={cn(
-            "flex w-full flex-1 flex-col items-center justify-center py-6 md:py-8",
-            showSuccessIcon &&
-              "max-md:absolute max-md:inset-x-0 max-md:top-1/2 max-md:z-10 max-md:flex-none max-md:-translate-y-1/2 max-md:px-6 max-md:py-0",
-          )}
-        >
+        <div className="flex w-full flex-1 flex-col items-center justify-center py-6 md:py-8">
           <div className="mx-auto flex w-full max-w-257 flex-col items-center text-center">
             <h1
               className={cn(
@@ -136,5 +136,6 @@ export function HeroScreen({
         />
       </div>
     </section>
+    </>
   );
 }

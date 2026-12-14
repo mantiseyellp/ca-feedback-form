@@ -22,6 +22,7 @@ import {
 } from "@/lib/survey-config";
 import { submitSurvey } from "@/lib/submit-survey";
 import {
+  clearSurveyDraft,
   readSurveyDraft,
   writeSurveyDraft,
   type SurveyScreen,
@@ -85,14 +86,32 @@ export function AnnualSurveyForm() {
   }, [form]);
 
   React.useEffect(() => {
+    const dark = screen !== "survey";
+    const root = document.documentElement;
+    root.classList.toggle("ca-chrome-dark", dark);
+    root.classList.toggle("ca-chrome-light", !dark);
+
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.media = "(max-width: 767px)";
+    meta.content = dark ? "#070911" : "#fdfdfb";
+  }, [screen]);
+
+  React.useEffect(() => {
     if (!hasHydrated) return;
 
     if (screen === "thankyou") {
-      writeSurveyDraft({
-        screen: "thankyou",
-        step: 0,
-        values: surveyDefaultValues,
-      });
+      clearSurveyDraft();
+      // Previous behavior: keep thank-you so a refresh stays on the end screen.
+      // writeSurveyDraft({
+      //   screen: "thankyou",
+      //   step: 0,
+      //   values: surveyDefaultValues,
+      // });
       return;
     }
 
@@ -127,11 +146,13 @@ export function AnnualSurveyForm() {
       form.reset(surveyDefaultValues);
       setStep(0);
       setScreen("thankyou");
-      writeSurveyDraft({
-        screen: "thankyou",
-        step: 0,
-        values: surveyDefaultValues,
-      });
+      clearSurveyDraft();
+      // Previous behavior: keep thank-you so a refresh stays on the end screen.
+      // writeSurveyDraft({
+      //   screen: "thankyou",
+      //   step: 0,
+      //   values: surveyDefaultValues,
+      // });
     } catch (submitError) {
       setError(
         submitError instanceof Error

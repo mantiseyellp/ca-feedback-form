@@ -38,13 +38,30 @@ export function SurveyShell({
   );
 
   return (
-    <section className="no-scroll relative h-dvh overflow-x-hidden overflow-y-auto bg-ca-canvas text-ca-ink md:overflow-hidden">
+    <>
+      {/* Same bleed as the welcome screen: fixed past 100dvh so Safari's
+          top and bottom bands use the canvas instead of white. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-dvh w-full bg-ca-canvas md:hidden"
+        style={{ height: "100lvh" }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-dvh w-full bg-cover bg-center opacity-[0.04] md:hidden"
+        style={{ ...waveTexture, height: "100lvh" }}
+      />
+      <section className="no-scroll relative z-10 h-dvh overflow-x-hidden overflow-y-auto bg-ca-canvas text-ca-ink md:overflow-hidden">
       {/* Desktop fills the window. Mobile uses the scrolling column below so the footer stays covered. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 hidden bg-cover bg-center opacity-[0.04] md:block"
         style={waveTexture}
       />
+      {/*
+        Mobile screen inset tried at 20px:
+        px-[20px] pb-[max(20px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]
+      */}
       <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1440px] flex-col px-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] pt-[max(--spacing(4),env(safe-area-inset-top))] md:h-full md:px-[100px] md:pb-17 md:pt-17">
         <div
           aria-hidden
@@ -84,10 +101,25 @@ export function SurveyShell({
 
         {/* Mobile: the whole column scrolls. Desktop keeps the question area in the viewport. */}
         <div className="flex w-full flex-1 flex-col md:min-h-0 md:overflow-y-auto">
-          <div className="flex w-full flex-1 flex-col items-center justify-center gap-12 py-6 md:min-h-full md:gap-0 md:py-16">
+          {/*
+            Mobile questions were vertically centered in the leftover space:
+            flex w-full flex-1 flex-col items-center justify-center gap-12 py-6 md:min-h-full md:gap-0 md:py-16
+            Then a 32px gap under the section header:
+            flex w-full flex-1 flex-col items-center justify-start gap-12 pt-8 pb-6 md:min-h-full md:justify-center md:gap-0 md:py-16
+            Up/down buttons used to sit with the question:
+            <div className="flex w-full flex-1 flex-col items-center justify-start gap-12 pt-12 pb-6 md:min-h-full md:justify-center md:gap-0 md:py-16">
+              <div className="w-full px-6 md:px-0">{children}</div>
+              <div className="md:hidden">{navigation}</div>
+            </div>
+          */}
+          <div className="flex w-full flex-1 flex-col items-center justify-start pt-12 md:min-h-full md:justify-center md:py-16">
             {/* Shell is 16px. Extra 24px here makes the question block 40px on mobile. */}
+            {/* Shell is 20px. Extra 24px here makes the question block 44px on mobile. */}
             <div className="w-full px-6 md:px-0">{children}</div>
-            <div className="md:hidden">{navigation}</div>
+          </div>
+          {/* Mobile only: buttons sit near Contact us, with 48px still between them. */}
+          <div className="flex shrink-0 justify-center pt-8 pb-12 md:hidden">
+            {navigation}
           </div>
         </div>
 
@@ -97,5 +129,6 @@ export function SurveyShell({
         </div>
       </div>
     </section>
+    </>
   );
 }
