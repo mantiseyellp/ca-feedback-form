@@ -4,6 +4,9 @@ import type { NextConfig } from "next";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "/clientsurvey";
 
 const nextConfig: NextConfig = {
+  // Phone testing goes through ngrok. Dev JS is blocked for any other host,
+  // which leaves the welcome button as static HTML.
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app"],
   basePath,
   // Static hosting on the Client Associates server
   output: "export",

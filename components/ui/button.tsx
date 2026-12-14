@@ -34,7 +34,7 @@ const buttonVariants = cva(
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         icon: "size-9",
         caCta:
-          "h-auto px-1.5 py-1 text-[14px] md:px-9 md:py-3 md:text-2xl rounded-[8px]",
+          "h-auto px-1.5 py-1 text-[14px] leading-normal md:px-9 md:py-3 md:text-2xl md:leading-normal rounded-[8px]",
         caNav: "size-11 md:size-12 rounded-[16px]",
         caOption: "h-auto min-h-[50px] md:min-h-[55px] px-5 md:px-9 py-3",
         caTrigger:

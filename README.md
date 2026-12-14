@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 14 Dec 2026 (Manasi)
+
+- Welcome and thank you: logo sits the same distance from the top as Contact us does from the bottom (16px mobile, 68px desktop)
+- Mobile welcome and thank you background matched to the Figma wave and wash; desktop background unchanged
+- Mobile thank you: space under the title matches the space above the button, and that block is centered on the screen
+- UI fixes on the welcome and thank you screens: padding and vertical spacing
+- Mobile background and thank-you centering; desktop only got the matching top and bottom inset
+
 ## 11 Dec 2026 (Manasi)(2)
 
 - Persisted in-progress survey state in sessionStorage so a refresh keeps screen, step, and answers

@@ -91,7 +91,7 @@ export function SurveyShell({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-center md:gap-14 md:pb-2">
+        <div className="flex shrink-0 flex-col items-center md:gap-14">
           <div className="hidden md:block">{navigation}</div>
           <SupportFooter theme="light" />
         </div>

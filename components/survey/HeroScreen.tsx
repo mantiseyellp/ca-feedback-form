@@ -24,12 +24,21 @@ export function HeroScreen({
 }) {
   return (
     <section className="ca-hero-bg relative min-h-dvh overflow-hidden text-ca-hero-text">
-      <Image
-        src={assetPath("/images/survey-feedback-form-bg-mobile.jpg")}
-        alt=""
-        fill
-        priority
-        className="pointer-events-none z-0 object-cover md:hidden"
+      {/*
+        Figma mobile (1:619) uses the landscape wave photo, rotated to fill the
+        screen, then a full-bleed wash (1:620): #040406 through 25.886% of the
+        height, fading to #192b6d, at 90% opacity. Desktop is unchanged.
+      */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden md:hidden">
+        <img
+          src={assetPath("/images/survey-feedback-form-wave.jpg")}
+          alt=""
+          className="absolute top-1/2 left-1/2 h-[100vw] w-[100dvh] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 object-cover"
+        />
+      </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] opacity-90 md:hidden [background-image:linear-gradient(to_bottom,#040406_25.886%,#192b6d)]"
       />
       <Image
         src={assetPath("/images/survey-feedback-form-bg-desktop.jpg")}
@@ -40,24 +49,38 @@ export function HeroScreen({
       />
 
       {/*
-        Figma desktop (1:467): logo y≈131, contact ≈80px from bottom.
-        Figma mobile (1:617): logo ≈70px below status bar, contact ≈12–15px above home area.
-        Three-row flex keeps logo/footer pinned and centers content in the space between.
+        Logo inset matches the Contact us inset: 16px on mobile, 68px on desktop.
+        Three-row flex keeps logo and footer pinned and centers content between them.
+        Welcome and thank you both use this shell.
       */}
-      <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-16 pb-4 md:pt-32 md:pb-20">
+      <div className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-4 pb-4 md:pt-17 md:pb-17">
         <div className="shrink-0">
           <img
             src={assetPath("/images/ca-logo-dark-bg.svg")}
             alt="Client Associates"
             width={161}
             height={154}
-            className="h-[84px] w-auto md:h-[154px]"
+            className="h-[84.75px] w-[88.83px] md:h-[154px] md:w-auto"
           />
         </div>
 
-        <div className="flex w-full flex-1 flex-col items-center justify-center py-6 md:py-8">
-          <div className="mx-auto flex w-full max-w-[1029px] flex-col items-center text-center">
-            <h1 className="ca-hero-title">{title}</h1>
+        <div
+          className={cn(
+            "flex w-full flex-1 flex-col items-center justify-center py-6 md:py-8",
+            showSuccessIcon &&
+              "max-md:absolute max-md:inset-x-0 max-md:top-1/2 max-md:z-10 max-md:flex-none max-md:-translate-y-1/2 max-md:px-6 max-md:py-0",
+          )}
+        >
+          <div className="mx-auto flex w-full max-w-257 flex-col items-center text-center">
+            <h1
+              className={cn(
+                "ca-hero-title text-[32px] tracking-[-0.64px] md:text-[60px] md:tracking-[-0.02em]",
+                showSuccessIcon &&
+                  "mx-auto w-9/12 max-w-67 md:w-auto md:max-w-none",
+              )}
+            >
+              {title}
+            </h1>
 
             {showSuccessIcon ? (
               <img
@@ -71,8 +94,9 @@ export function HeroScreen({
 
             <div
               className={cn(
-                "mt-8 max-w-[1029px] space-y-4 text-[16px] leading-[1.4] font-normal text-ca-hero-text/90 md:mt-8 md:text-[24px] md:leading-[1.45] md:font-light",
-                showSuccessIcon && "max-w-[429px] font-semibold md:font-light mt-2 md:mt-7",
+                "mt-4 max-w-[1029px] space-y-4 text-[16px] leading-[1.4] font-normal text-ca-hero-text/90 md:mt-8 md:text-[24px] md:leading-[1.45] md:font-light",
+                showSuccessIcon &&
+                  "mx-auto w-9/12 max-w-[270px] font-semibold md:w-[400px] md:max-w-none md:font-light mt-2 md:mt-7",
               )}
             >
               {paragraphs.map((paragraph) => (
@@ -85,7 +109,10 @@ export function HeroScreen({
                 asChild
                 variant="caPrimary"
                 size="caCta"
-                className="mt-10 px-6 py-3 text-sm md:mt-16 md:px-9 md:py-3 md:text-2xl"
+                className={cn(
+                  "w-[166px] px-6 py-3 text-sm leading-normal md:mt-16 md:w-[272px] md:px-9 md:py-3 md:text-2xl md:leading-normal",
+                  showSuccessIcon ? "mt-10" : "mt-6",
+                )}
               >
                 <a href={ctaHref}>{ctaLabel}</a>
               </Button>
@@ -94,7 +121,7 @@ export function HeroScreen({
                 type="button"
                 variant="caPrimary"
                 size="caCta"
-                className="mt-10 px-6 py-3 text-sm md:mt-16 md:px-9 md:py-3 md:text-2xl"
+                className="mt-6 w-[166px] px-6 py-3 text-sm leading-normal md:mt-16 md:w-[272px] md:px-9 md:py-3 md:text-2xl md:leading-normal"
                 onClick={onCta}
               >
                 {ctaLabel}
@@ -103,7 +130,10 @@ export function HeroScreen({
           </div>
         </div>
 
-        <SupportFooter theme="dark" className="shrink-0" />
+        <SupportFooter
+          theme="dark"
+          className={cn("shrink-0", showSuccessIcon && "max-md:mt-auto")}
+        />
       </div>
     </section>
   );

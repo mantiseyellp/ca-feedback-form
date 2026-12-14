@@ -111,21 +111,24 @@ export function SearchableDropdownQuestion({
         <PopoverContent
           side="bottom"
           avoidCollisions={false}
+          // Keep a small gap at the viewport edge. The list then scrolls inside
+          // this height, so the last option is not hidden under the phone's browser bar.
+          collisionPadding={{ top: 8, bottom: 12 }}
           onOpenAutoFocus={(event) => {
             // Don't focus the search field on phones, or the keyboard steals the first option tap.
             if (window.matchMedia("(max-width: 767px)").matches) {
               event.preventDefault();
             }
           }}
-          className="border-ca-option-border bg-[#efefef] p-0 text-ca-ink shadow-none"
+          className="flex max-h-(--radix-popover-content-available-height) flex-col overflow-hidden border-ca-option-border bg-[#efefef] p-0 text-ca-ink shadow-none"
           align="start"
         >
-          <Command className="bg-[#efefef] text-ca-ink">
+          <Command className="h-auto max-h-full min-h-0 bg-[#efefef] text-ca-ink">
             <CommandInput
               placeholder="Search..."
               className="font-inter text-base md:text-lg text-ca-ink placeholder:text-ca-ink/40"
             />
-            <CommandList className="no-scroll">
+            <CommandList className="no-scroll max-h-[min(16rem,calc(var(--radix-popover-content-available-height,16rem)-3rem))]">
               <CommandEmpty className="font-inter text-sm text-ca-ink/50">
                 No results found.
               </CommandEmpty>
