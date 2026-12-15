@@ -38,7 +38,8 @@ const buttonVariants = cva(
         caNav: "size-11 md:size-12 rounded-[16px]",
         caOption: "h-auto min-h-[50px] md:min-h-[55px] px-5 md:px-9 py-3",
         caTrigger:
-          "h-auto min-h-[50px] w-full max-w-[440px] px-5 md:px-9 py-3 text-base md:text-2xl",
+          // Sides were wider than the 12px top and bottom (px-5 md:px-9 py-3).
+          "h-auto min-h-[50px] w-full max-w-[440px] p-3 text-base md:text-2xl",
       },
     },
     defaultVariants: {

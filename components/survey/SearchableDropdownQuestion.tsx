@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -142,23 +142,17 @@ export function SearchableDropdownQuestion({
                       onSelect={() => toggleValue(option)}
                       className="font-inter text-base md:text-lg text-ca-ink data-[selected=true]:bg-[#1f1f1f]/8"
                     >
-                      {mode === "multiple" ? (
-                        <Checkbox
-                          checked={isSelected}
-                          className="pointer-events-none"
-                        />
-                      ) : (
-                        <span
-                          className={cn(
-                            "flex size-5 shrink-0 items-center justify-center rounded-sm border border-ca-option-border",
-                            isSelected && "border-ca-teal bg-ca-teal text-white",
-                          )}
-                        >
-                          {isSelected ? (
-                            <CheckIcon className="size-3.5" />
-                          ) : null}
-                        </span>
-                      )}
+                      {/*
+                        Single-select used an unfilled box, so the grey panel
+                        (#efefef) showed through. Multi-select already uses the
+                        white Checkbox. Both modes share that box now.
+                        <span className="flex size-5 ... rounded-sm border border-ca-option-border" />
+                      */}
+                      <Checkbox
+                        checked={isSelected}
+                        tabIndex={-1}
+                        className="pointer-events-none"
+                      />
                       <span className="min-w-0 flex-1 whitespace-normal text-left">
                         {option}
                       </span>

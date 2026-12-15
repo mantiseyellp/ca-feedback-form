@@ -113,7 +113,14 @@
     @apply bg-ca-teal border-ca-teal text-white hover:bg-ca-teal-hover hover:border-ca-teal-hover;
   }
 
-  [data-slot="radio-group-item"][data-state="checked"],
+  /* Choice tiles keep the grey fill. Selection is a teal border; the letter badge carries the teal fill. */
+  [data-slot="radio-group-item"][data-state="checked"] {
+    background-color: var(--ca-option-bg) !important;
+    border-color: var(--ca-teal) !important;
+    color: rgb(31 31 31 / 50%) !important;
+  }
+
+  /* Scale buttons still fill teal. */
   [data-slot="toggle-group-item"][data-state="on"],
   [data-slot="toggle-group-item"][aria-checked="true"] {
     background-color: var(--ca-teal) !important;
@@ -181,6 +188,78 @@
   html.ca-chrome-light,
   html.ca-chrome-light body {
     background-color: #fdfdfb;
+  }
+}
+
+/* Question changes slide up. The header, progress, and footer stay put
+   because the root snapshot does not animate. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.survey-forward) {
+  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-out;
+}
+
+::view-transition-new(.survey-forward) {
+  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-in;
+}
+
+::view-transition-old(.survey-back) {
+  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-in reverse;
+}
+
+::view-transition-new(.survey-back) {
+  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-out reverse;
+}
+
+/* Desktop nav shares the question timing only when its position changes. */
+@media (min-width: 768px) {
+  .survey-nav-anchor {
+    view-transition-name: survey-nav;
+  }
+}
+
+::view-transition-group(survey-nav) {
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+::view-transition-old(survey-nav) {
+  display: none;
+}
+
+::view-transition-new(survey-nav) {
+  animation: none;
+}
+
+@keyframes survey-rise-out {
+  to {
+    opacity: 0;
+    translate: 0 -96px;
+  }
+}
+
+@keyframes survey-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.survey-forward),
+  ::view-transition-new(.survey-forward),
+  ::view-transition-old(.survey-back),
+  ::view-transition-new(.survey-back),
+  ::view-transition-group(survey-nav) {
+    animation: none;
   }
 }
 

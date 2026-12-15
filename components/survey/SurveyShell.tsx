@@ -51,18 +51,18 @@ export function SurveyShell({
         className="pointer-events-none fixed inset-x-0 top-0 z-0 h-dvh w-full bg-cover bg-center opacity-[0.04] md:hidden"
         style={{ ...waveTexture, height: "100lvh" }}
       />
-      <section className="no-scroll relative z-10 h-dvh overflow-x-hidden overflow-y-auto bg-ca-canvas text-ca-ink md:overflow-hidden">
-      {/* Desktop fills the window. Mobile uses the scrolling column below so the footer stays covered. */}
+      <section className="no-scroll relative z-10 h-dvh overflow-x-hidden overflow-y-auto bg-ca-canvas text-ca-ink">
+      {/* Full-viewport wave. Fixed so it still covers the sides while the page scrolls. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 hidden bg-cover bg-center opacity-[0.04] md:block"
-        style={waveTexture}
+        className="pointer-events-none fixed inset-0 z-0 hidden bg-cover bg-center opacity-[0.04] md:block"
+        style={{ ...waveTexture, height: "100lvh" }}
       />
       {/*
         Mobile screen inset tried at 20px:
         px-[20px] pb-[max(20px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]
       */}
-      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1440px] flex-col px-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] pt-[max(--spacing(4),env(safe-area-inset-top))] md:h-full md:px-[100px] md:pb-17 md:pt-17">
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1440px] flex-col px-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] pt-[max(--spacing(4),env(safe-area-inset-top))] md:px-[100px] md:pb-17 md:pt-17">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center opacity-[0.04] md:hidden"
@@ -99,8 +99,9 @@ export function SurveyShell({
           </div>
         </div>
 
-        {/* Mobile: the whole column scrolls. Desktop keeps the question area in the viewport. */}
-        <div className="flex w-full flex-1 flex-col md:min-h-0 md:overflow-y-auto">
+        {/* The whole page scrolls, including the header, the same way mobile already did.
+            Desktop used to scroll only this column: md:min-h-0 md:overflow-y-auto */}
+        <div className="flex w-full flex-1 flex-col">
           {/*
             Mobile questions were vertically centered in the leftover space:
             flex w-full flex-1 flex-col items-center justify-center gap-12 py-6 md:min-h-full md:gap-0 md:py-16
@@ -112,7 +113,13 @@ export function SurveyShell({
               <div className="md:hidden">{navigation}</div>
             </div>
           */}
-          <div className="flex w-full flex-1 flex-col items-center justify-start pt-12 md:min-h-full md:justify-center md:py-16">
+          {/*
+            Desktop vertically centered this block, so the question moved up
+            or down whenever the prompt or the options changed height:
+            flex w-full flex-1 flex-col items-center justify-start pt-12 md:min-h-full md:justify-center md:py-16
+            Questions now start at the same gap under the header. Extra options scroll.
+          */}
+          <div className="flex w-full flex-1 flex-col items-center justify-start pt-12 md:pt-20 md:pb-8">
             {/* Shell is 16px. Extra 24px here makes the question block 40px on mobile. */}
             {/* Shell is 20px. Extra 24px here makes the question block 44px on mobile. */}
             <div className="w-full px-6 md:px-0">{children}</div>
@@ -123,7 +130,9 @@ export function SurveyShell({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-center md:gap-14">
+        {/* Desktop only: the buttons and Contact us travel together when a
+            taller or shorter screen moves them. Same position means no motion. */}
+        <div className="survey-nav-anchor flex shrink-0 flex-col items-center md:gap-14">
           <div className="hidden md:block">{navigation}</div>
           <SupportFooter theme="light" />
         </div>

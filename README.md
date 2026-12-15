@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 15 Dec 2026 (Manasi)
+
+- Added shadcn Kbd shortcuts: letter keys select tiles, number keys select a scale, Shift + Enter adds a line break (desktop only)
+- Submit shows ⌘ + Enter on Mac and Ctrl + Enter on Windows, next to the button
+- Select-all questions use tiles; a selected tile keeps a teal border and a teal letter
+- Single choice, scale, and dropdown move to the next question on select; multi-select stays until Enter
+- Questions slide up and down. On desktop the arrows and Contact us move with them only when the page height changes
+- Long questions scroll the whole page with the scrollbar hidden, starting under the header
+
 ## 14 Dec 2026 (Manasi)(2)
 
 - Green color hex is changed to #13A28F as previous one was not same in globals

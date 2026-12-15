@@ -24,7 +24,7 @@ export function ScaleQuestion({
   return (
     <div
       className={cn(
-        "flex w-full max-w-240 flex-col gap-3",
+        "@container flex w-full max-w-240 flex-col gap-3",
         isNps ? "items-start" : "items-center",
       )}
     >
@@ -37,7 +37,14 @@ export function ScaleQuestion({
         )}
       >
         {lowLabel ? (
-          <span className="hidden md:block text-sm font-light text-ca-ink/50 whitespace-nowrap">
+          <span
+            className={cn(
+              "hidden text-sm font-light text-ca-ink/50 whitespace-nowrap",
+              // Ten numbers plus these labels need about 900px. Narrower than that,
+              // the labels sit under the numbers, same as on a phone.
+              isNps ? "@min-[900px]:block" : "md:block",
+            )}
+          >
             {lowLabel}
           </span>
         ) : null}
@@ -60,13 +67,23 @@ export function ScaleQuestion({
           ))}
         </ToggleGroup>
         {highLabel ? (
-          <span className="hidden md:block text-sm font-light text-ca-ink/50 whitespace-nowrap">
+          <span
+            className={cn(
+              "hidden text-sm font-light text-ca-ink/50 whitespace-nowrap",
+              isNps ? "@min-[900px]:block" : "md:block",
+            )}
+          >
             {highLabel}
           </span>
         ) : null}
       </div>
       {lowLabel || highLabel ? (
-        <div className="flex w-full justify-between gap-4 md:hidden">
+        <div
+          className={cn(
+            "flex w-full justify-between gap-4",
+            isNps ? "@min-[900px]:hidden" : "md:hidden",
+          )}
+        >
           {lowLabel ? (
             <span className="text-xs font-light text-ca-ink/50">{lowLabel}</span>
           ) : null}

@@ -27,9 +27,9 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "rounded-lg min-h-[50px] md:min-h-[55px] px-5 md:px-9 py-3 text-base md:text-2xl md:leading-normal font-normal whitespace-normal outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ca-teal/40 disabled:cursor-not-allowed disabled:opacity-50",
+        "relative flex items-center rounded-lg min-h-[50px] md:min-h-[55px] px-5 md:px-9 py-3 text-base md:text-2xl leading-[1.15] font-normal whitespace-normal outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ca-teal/40 disabled:cursor-not-allowed disabled:opacity-50",
         "bg-ca-option-bg border border-ca-option-border text-[#1F1F1F]/50 hover:border-ca-teal/60",
-        "data-[state=checked]:bg-ca-teal data-[state=checked]:border-ca-teal data-[state=checked]:text-white data-[state=checked]:hover:bg-ca-teal-hover",
+        "data-[state=checked]:border-ca-teal data-[state=checked]:bg-ca-option-bg data-[state=checked]:text-[#1F1F1F]/50",
         className,
       )}
       {...props}

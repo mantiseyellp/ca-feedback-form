@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { addTransitionType, startTransition, ViewTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { HeroScreen } from "@/components/survey/HeroScreen";
+import { MultiSelectQuestion } from "@/components/survey/MultiSelectQuestion";
+import { optionLetter } from "@/components/survey/ChoiceKey";
 import { QuestionHeader } from "@/components/survey/QuestionHeader";
 import { ScaleQuestion } from "@/components/survey/ScaleQuestion";
 import { SearchableDropdownQuestion } from "@/components/survey/SearchableDropdownQuestion";
@@ -53,6 +56,11 @@ export function AnnualSurveyForm() {
   const values = { ...surveyDefaultValues, ...watchedValues };
   const question = QUESTIONS[step];
   const isLastStep = step === QUESTIONS.length - 1;
+  const valuesRef = React.useRef(values);
+  const stepRef = React.useRef(step);
+  const advanceTimer = React.useRef<number | null>(null);
+  valuesRef.current = values;
+  stepRef.current = step;
 
   // Read the draft once the page is really open. A pasted URL is prerendered,
   // and sessionStorage during that prerender leaves the first paint stuck.
@@ -122,19 +130,60 @@ export function AnnualSurveyForm() {
     });
   }, [form, hasHydrated, screen, step, values]);
 
-  const goToStep = React.useCallback((nextStep: number) => {
-    setError(null);
-    setStep(nextStep);
+  const clearAdvance = React.useCallback(() => {
+    if (advanceTimer.current === null) return;
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = null;
   }, []);
 
+  const goToStep = React.useCallback(
+    (nextStep: number) => {
+      clearAdvance();
+      const direction =
+        nextStep >= stepRef.current ? "survey-forward" : "survey-back";
+      setError(null);
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (reduced) {
+        setStep(nextStep);
+        return;
+      }
+      startTransition(() => {
+        addTransitionType(direction);
+        setStep(nextStep);
+      });
+    },
+    [clearAdvance],
+  );
+
   const validateCurrent = React.useCallback(() => {
-    if (!isQuestionAnswered(question, values)) {
+    if (!isQuestionAnswered(question, valuesRef.current)) {
       setError("Please complete this question before continuing.");
       return false;
     }
     setError(null);
     return true;
-  }, [question, values]);
+  }, [question]);
+
+  const commitAnswer = React.useCallback(
+    (field: keyof SurveyValues, value: SurveyValues[keyof SurveyValues]) => {
+      form.setValue(field, value, { shouldDirty: true });
+      valuesRef.current = { ...valuesRef.current, [field]: value };
+      setError(null);
+    },
+    [form],
+  );
+
+  const scheduleAdvance = React.useCallback(() => {
+    clearAdvance();
+    advanceTimer.current = window.setTimeout(() => {
+      advanceTimer.current = null;
+      const next = stepRef.current + 1;
+      if (next >= QUESTIONS.length) return;
+      goToStep(next);
+    }, 260);
+  }, [clearAdvance, goToStep]);
 
   const handleSubmit = React.useCallback(async () => {
     if (!validateCurrent()) return;
@@ -179,18 +228,91 @@ export function AnnualSurveyForm() {
   }, [goToStep, step]);
 
   React.useEffect(() => {
+    return () => clearAdvance();
+  }, [clearAdvance]);
+
+  React.useEffect(() => {
     if (screen !== "survey") return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Enter" && question.type !== "text") {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable ||
+          Boolean(target.closest("[data-slot='command']")));
+      if (typing) return;
+
+      if (event.key === "Enter") {
         event.preventDefault();
         handleNext();
+        return;
+      }
+
+      if (
+        (question.type === "single" || question.type === "multiple") &&
+        /^[a-z]$/i.test(event.key)
+      ) {
+        const index = event.key.toUpperCase().charCodeAt(0) - 65;
+        const option = question.options?.[index];
+        if (!option) return;
+        event.preventDefault();
+
+        if (question.type === "single") {
+          if (valuesRef.current[question.field] === option) {
+            commitAnswer(question.field, "");
+            clearAdvance();
+            return;
+          }
+          commitAnswer(question.field, option);
+          scheduleAdvance();
+          return;
+        }
+
+        const current = Array.isArray(valuesRef.current[question.field])
+          ? [...(valuesRef.current[question.field] as string[])]
+          : [];
+        const exclusive = question.exclusiveOption;
+        const nextValues =
+          exclusive && option === exclusive
+            ? current.includes(exclusive)
+              ? []
+              : [exclusive]
+            : (() => {
+                const withoutExclusive = exclusive
+                  ? current.filter((item) => item !== exclusive)
+                  : current;
+                return withoutExclusive.includes(option)
+                  ? withoutExclusive.filter((item) => item !== option)
+                  : [...withoutExclusive, option];
+              })();
+        commitAnswer(question.field, nextValues);
+        return;
+      }
+
+      if (question.type === "scale" && /^[0-9]$/.test(event.key)) {
+        const min = question.scaleMin ?? 1;
+        const max = question.scaleMax ?? 10;
+        const number = event.key === "0" ? 10 : Number(event.key);
+        if (number < min || number > max) return;
+        event.preventDefault();
+        commitAnswer(question.field, number);
+        scheduleAdvance();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleNext, question.type, screen]);
+  }, [
+    clearAdvance,
+    commitAnswer,
+    handleNext,
+    question,
+    scheduleAdvance,
+    screen,
+  ]);
 
   if (screen === "welcome") {
     return (
@@ -198,7 +320,19 @@ export function AnnualSurveyForm() {
         title={WELCOME_COPY.title}
         paragraphs={WELCOME_COPY.paragraphs}
         ctaLabel={WELCOME_COPY.cta}
-        onCta={() => setScreen("survey")}
+        onCta={() => {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          if (reduced) {
+            setScreen("survey");
+            return;
+          }
+          startTransition(() => {
+            addTransitionType("survey-forward");
+            setScreen("survey");
+          });
+        }}
       />
     );
   }
@@ -226,6 +360,20 @@ export function AnnualSurveyForm() {
       canGoPrev={step > 0}
       canGoNext={!isLastStep}
     >
+      <ViewTransition
+        key={question.id}
+        default="none"
+        enter={{
+          "survey-forward": "survey-forward",
+          "survey-back": "survey-back",
+          default: "survey-forward",
+        }}
+        exit={{
+          "survey-forward": "survey-forward",
+          "survey-back": "survey-back",
+          default: "survey-forward",
+        }}
+      >
       <div className="flex w-full max-w-240 flex-col items-start gap-8 md:mx-auto md:gap-12">
         <QuestionHeader
           number={question.questionNumber}
@@ -238,9 +386,22 @@ export function AnnualSurveyForm() {
             value={typeof fieldValue === "string" ? fieldValue : ""}
             options={question.options ?? []}
             onChange={(value) => {
-              form.setValue(question.field, value, { shouldDirty: true });
-              setError(null);
+              commitAnswer(question.field, value);
+              if (value) scheduleAdvance();
             }}
+            onReselect={() => {
+              commitAnswer(question.field, "");
+              clearAdvance();
+            }}
+          />
+        ) : null}
+
+        {question.type === "multiple" ? (
+          <MultiSelectQuestion
+            value={Array.isArray(fieldValue) ? fieldValue : []}
+            options={question.options ?? []}
+            exclusiveOption={question.exclusiveOption}
+            onChange={(value) => commitAnswer(question.field, value)}
           />
         ) : null}
 
@@ -252,8 +413,8 @@ export function AnnualSurveyForm() {
             lowLabel={question.scaleLowLabel}
             highLabel={question.scaleHighLabel}
             onChange={(value) => {
-              form.setValue(question.field, value, { shouldDirty: true });
-              setError(null);
+              commitAnswer(question.field, value);
+              scheduleAdvance();
             }}
           />
         ) : null}
@@ -264,11 +425,9 @@ export function AnnualSurveyForm() {
             placeholder={question.placeholder}
             actionLabel={question.actionLabel}
             isSubmitting={isSubmitting}
+            multiline={question.multiline}
             error={error ?? undefined}
-            onChange={(value) => {
-              form.setValue(question.field, value, { shouldDirty: true });
-              setError(null);
-            }}
+            onChange={(value) => commitAnswer(question.field, value)}
             onAction={handleNext}
           />
         ) : null}
@@ -291,8 +450,14 @@ export function AnnualSurveyForm() {
             exclusiveOption={question.exclusiveOption}
             error={error ?? undefined}
             onChange={(value) => {
-              form.setValue(question.field, value, { shouldDirty: true });
-              setError(null);
+              commitAnswer(question.field, value);
+              if (
+                question.type === "dropdown-single" &&
+                typeof value === "string" &&
+                value
+              ) {
+                scheduleAdvance();
+              }
             }}
           />
         ) : null}
@@ -304,6 +469,7 @@ export function AnnualSurveyForm() {
           <p className="text-sm text-destructive">{error}</p>
         ) : null}
       </div>
+      </ViewTransition>
     </SurveyShell>
   );
 }

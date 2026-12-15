@@ -103,6 +103,7 @@ export const surveyDefaultValues: SurveyValues = {
 export type QuestionType =
   | "text"
   | "single"
+  | "multiple"
   | "scale"
   | "dropdown-single"
   | "dropdown-multiple";
@@ -117,6 +118,7 @@ export type SurveyQuestion = {
   required: boolean;
   options?: readonly string[];
   placeholder?: string;
+  multiline?: boolean;
   helper?: string;
   scaleMin?: number;
   scaleMax?: number;
@@ -165,6 +167,8 @@ export const QUESTIONS: SurveyQuestion[] = [
     required: true,
     scaleMin: 1,
     scaleMax: 10,
+    scaleLowLabel: "Not at all likely",
+    scaleHighLabel: "Extremely likely",
   },
   {
     id: "q2_1",
@@ -174,7 +178,9 @@ export const QUESTIONS: SurveyQuestion[] = [
     prompt: "What is the main reason for your score?",
     type: "text",
     required: false,
-    placeholder: "Optional",
+    // placeholder: "Optional",
+    placeholder: "Type your answer here...",
+    multiline: true,
     actionLabel: "Ok",
   },
   {
@@ -183,7 +189,7 @@ export const QUESTIONS: SurveyQuestion[] = [
     sectionIndex: 0,
     questionNumber: "03",
     prompt: "Which services do you currently use?",
-    type: "dropdown-multiple",
+    type: "multiple",
     required: true,
     options: SERVICE_OPTIONS,
     helper: "Select all that apply",
@@ -298,7 +304,7 @@ export const QUESTIONS: SurveyQuestion[] = [
     questionNumber: "12",
     prompt:
       "In the past 12 months, did you use another firm for any of these?",
-    type: "dropdown-multiple",
+    type: "multiple",
     required: true,
     options: OTHER_FIRM_OPTIONS,
     helper: "Select all that apply",
@@ -312,7 +318,7 @@ export const QUESTIONS: SurveyQuestion[] = [
     sectionIndex: 3,
     questionNumber: "13",
     prompt: "Which of these are likely to matter to you in the next 12 months?",
-    type: "dropdown-multiple",
+    type: "multiple",
     required: true,
     options: NEXT_12_MONTHS_OPTIONS,
     helper: "Select all that apply",
@@ -339,7 +345,9 @@ export const QUESTIONS: SurveyQuestion[] = [
     prompt: "What one thing should we do differently in the coming year?",
     type: "text",
     required: false,
-    placeholder: "Optional",
+    // placeholder: "Optional",
+    placeholder: "Type your answer here...",
+    multiline: true,
     actionLabel: "Submit",
   },
 ];
