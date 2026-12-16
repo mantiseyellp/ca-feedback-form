@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { addTransitionType, startTransition, ViewTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { HeroScreen } from "@/components/survey/HeroScreen";
@@ -20,6 +19,7 @@ import {
   WEBSITE_HREF,
   getProgressPercent,
   isQuestionAnswered,
+  optionLabel,
   surveyDefaultValues,
   type SurveyValues,
 } from "@/lib/survey-config";
@@ -31,6 +31,15 @@ import {
   type SurveyScreen,
 } from "@/lib/survey-draft";
 
+// Keep these in sync with the question animations in app/globals.css.
+// The next question mounts only after the leave animation ends, so the two
+// questions cannot sit on screen together.
+const LEAVE_MS = 300;
+const ENTER_MS = 380;
+
+type QuestionMotion = "idle" | "exit" | "enter";
+type QuestionDirection = "forward" | "back";
+
 // type Screen = "welcome" | "survey" | "thankyou";
 
 export function AnnualSurveyForm() {
@@ -39,6 +48,8 @@ export function AnnualSurveyForm() {
   // const [step, setStep] = React.useState(0);
   const [screen, setScreen] = React.useState<SurveyScreen>("welcome");
   const [step, setStep] = React.useState(0);
+  const [motion, setMotion] = React.useState<QuestionMotion>("idle");
+  const [direction, setDirection] = React.useState<QuestionDirection>("forward");
   // Stays false until the sessionStorage draft is read, so the empty default is not saved over it.
   const [hasHydrated, setHasHydrated] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -58,9 +69,12 @@ export function AnnualSurveyForm() {
   const isLastStep = step === QUESTIONS.length - 1;
   const valuesRef = React.useRef(values);
   const stepRef = React.useRef(step);
+  const motionRef = React.useRef(motion);
+  const pendingStepRef = React.useRef(0);
   const advanceTimer = React.useRef<number | null>(null);
   valuesRef.current = values;
   stepRef.current = step;
+  motionRef.current = motion;
 
   // Read the draft once the page is really open. A pasted URL is prerendered,
   // and sessionStorage during that prerender leaves the first paint stuck.
@@ -139,23 +153,56 @@ export function AnnualSurveyForm() {
   const goToStep = React.useCallback(
     (nextStep: number) => {
       clearAdvance();
-      const direction =
-        nextStep >= stepRef.current ? "survey-forward" : "survey-back";
+      if (nextStep < 0 || nextStep >= QUESTIONS.length) return;
       setError(null);
+
       const reduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
       if (reduced) {
+        pendingStepRef.current = nextStep;
+        setMotion("idle");
         setStep(nextStep);
         return;
       }
-      startTransition(() => {
-        addTransitionType(direction);
-        setStep(nextStep);
-      });
+
+      // The leave is already running. Aim it at the latest requested step.
+      if (motionRef.current === "exit") {
+        if (nextStep === pendingStepRef.current) return;
+        pendingStepRef.current = nextStep;
+        setDirection(nextStep >= stepRef.current ? "forward" : "back");
+        return;
+      }
+
+      if (nextStep === stepRef.current) return;
+
+      pendingStepRef.current = nextStep;
+      setDirection(nextStep > stepRef.current ? "forward" : "back");
+      setMotion("exit");
     },
     [clearAdvance],
   );
+
+  React.useEffect(() => {
+    if (motion !== "exit") return;
+    const id = window.setTimeout(() => {
+      if (motionRef.current !== "exit") return;
+      motionRef.current = "enter";
+      setStep(pendingStepRef.current);
+      setMotion("enter");
+    }, LEAVE_MS);
+    return () => window.clearTimeout(id);
+  }, [motion]);
+
+  React.useEffect(() => {
+    if (motion !== "enter") return;
+    const id = window.setTimeout(() => {
+      if (motionRef.current !== "enter") return;
+      motionRef.current = "idle";
+      setMotion("idle");
+    }, ENTER_MS);
+    return () => window.clearTimeout(id);
+  }, [motion]);
 
   const validateCurrent = React.useCallback(() => {
     if (!isQuestionAnswered(question, valuesRef.current)) {
@@ -235,7 +282,8 @@ export function AnnualSurveyForm() {
     if (screen !== "survey") return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      if (event.altKey || event.repeat) return;
+      const modifier = event.metaKey || event.ctrlKey;
       const target = event.target;
       const typing =
         target instanceof HTMLElement &&
@@ -243,9 +291,64 @@ export function AnnualSurveyForm() {
           target.tagName === "TEXTAREA" ||
           target.isContentEditable ||
           Boolean(target.closest("[data-slot='command']")));
+
+      if (event.key === "Enter" && isLastStep) {
+        // Plain Enter does nothing. Shift+Enter breaks the line in the field.
+        // Ctrl/Cmd+Enter submits, and the field handles that while it is focused.
+        if (typing) {
+          if (!(event.shiftKey && !modifier)) event.preventDefault();
+          return;
+        }
+        if (!modifier) return;
+        event.preventDefault();
+        handleNext();
+        return;
+      }
+
+      if (modifier) return;
       if (typing) return;
 
+      // Safari skips buttons when Tab is pressed, so Select from list never
+      // highlights. Chrome already stops there. Catch Tab only while focus
+      // is still before that control, then let the next Tab move on.
+      if (
+        event.key === "Tab" &&
+        !event.shiftKey &&
+        (question.type === "dropdown-single" ||
+          question.type === "dropdown-multiple")
+      ) {
+        const trigger = document.querySelector<HTMLElement>(
+          "[data-survey-dropdown]",
+        );
+        const current = document.activeElement;
+        const beforeTrigger =
+          trigger &&
+          current !== trigger &&
+          (!(current instanceof Element) ||
+            current === document.body ||
+            current === document.documentElement ||
+            Boolean(
+              current.compareDocumentPosition(trigger) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+            ));
+        if (
+          trigger &&
+          beforeTrigger &&
+          trigger.getAttribute("aria-expanded") !== "true"
+        ) {
+          event.preventDefault();
+          trigger.focus({ preventScroll: true });
+          return;
+        }
+      }
+
       if (event.key === "Enter") {
+        const dropdownTrigger =
+          target instanceof HTMLElement &&
+          target.closest("[data-survey-dropdown]");
+        // Enter on the dropdown opens it. Arrows and Enter then belong to the list.
+        if (dropdownTrigger) return;
+
         event.preventDefault();
         handleNext();
         return;
@@ -256,8 +359,9 @@ export function AnnualSurveyForm() {
         /^[a-z]$/i.test(event.key)
       ) {
         const index = event.key.toUpperCase().charCodeAt(0) - 65;
-        const option = question.options?.[index];
-        if (!option) return;
+        const rawOption = question.options?.[index];
+        if (!rawOption) return;
+        const option = optionLabel(rawOption);
         event.preventDefault();
 
         if (question.type === "single") {
@@ -309,6 +413,7 @@ export function AnnualSurveyForm() {
     clearAdvance,
     commitAnswer,
     handleNext,
+    isLastStep,
     question,
     scheduleAdvance,
     screen,
@@ -324,14 +429,9 @@ export function AnnualSurveyForm() {
           const reduced = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
           ).matches;
-          if (reduced) {
-            setScreen("survey");
-            return;
-          }
-          startTransition(() => {
-            addTransitionType("survey-forward");
-            setScreen("survey");
-          });
+          setDirection("forward");
+          setMotion(reduced ? "idle" : "enter");
+          setScreen("survey");
         }}
       />
     );
@@ -360,21 +460,20 @@ export function AnnualSurveyForm() {
       canGoPrev={step > 0}
       canGoNext={!isLastStep}
     >
-      <ViewTransition
+      <div
         key={question.id}
-        default="none"
-        enter={{
-          "survey-forward": "survey-forward",
-          "survey-back": "survey-back",
-          default: "survey-forward",
-        }}
-        exit={{
-          "survey-forward": "survey-forward",
-          "survey-back": "survey-back",
-          default: "survey-forward",
-        }}
+        className={`flex w-full max-w-240 flex-col items-start gap-8 md:mx-auto md:gap-12 ${
+          motion === "exit"
+            ? direction === "forward"
+              ? "survey-leave-forward"
+              : "survey-leave-back"
+            : motion === "enter"
+              ? direction === "forward"
+                ? "survey-enter-forward"
+                : "survey-enter-back"
+              : ""
+        }`}
       >
-      <div className="flex w-full max-w-240 flex-col items-start gap-8 md:mx-auto md:gap-12">
         <QuestionHeader
           number={question.questionNumber}
           prompt={question.prompt}
@@ -412,6 +511,7 @@ export function AnnualSurveyForm() {
             max={question.scaleMax}
             lowLabel={question.scaleLowLabel}
             highLabel={question.scaleHighLabel}
+            itemClassName={question.scaleItemClassName}
             onChange={(value) => {
               commitAnswer(question.field, value);
               scheduleAdvance();
@@ -435,7 +535,7 @@ export function AnnualSurveyForm() {
         {question.type === "dropdown-single" ||
         question.type === "dropdown-multiple" ? (
           <SearchableDropdownQuestion
-            options={question.options ?? []}
+            options={(question.options ?? []).map(optionLabel)}
             mode={question.type === "dropdown-multiple" ? "multiple" : "single"}
             value={
               question.type === "dropdown-multiple"
@@ -469,7 +569,6 @@ export function AnnualSurveyForm() {
           <p className="text-sm text-destructive">{error}</p>
         ) : null}
       </div>
-      </ViewTransition>
     </SurveyShell>
   );
 }

@@ -5,6 +5,7 @@ import { ChevronDownIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Command,
   CommandEmpty,
@@ -15,6 +16,24 @@ import {
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+function useIsMac() {
+  return React.useSyncExternalStore(
+    () => () => {},
+    () =>
+      /Mac|iPhone|iPad/.test(navigator.platform) ||
+      navigator.userAgent.includes("Mac"),
+    () => false,
+  );
+}
+
+function ShortcutKey({ children }: { children: string }) {
+  return (
+    <Kbd className="h-5 min-w-5 border border-ca-option-border bg-transparent px-1 font-inter text-[11px] font-medium text-ca-ink/70 shadow-none md:text-xs">
+      {children}
+    </Kbd>
+  );
+}
 
 export function SearchableDropdownQuestion({
   options,
@@ -33,8 +52,17 @@ export function SearchableDropdownQuestion({
   exclusiveOption?: string;
   error?: string;
 }) {
+  const isMac = useIsMac();
   const [open, setOpen] = React.useState(false);
+  const openedWithKeyboard = React.useRef(false);
   const selected = Array.isArray(value) ? value : value ? [value] : [];
+
+  const selectHighlighted = () => {
+    const item = document.querySelector(
+      '[data-slot="command"] [cmdk-item=""][data-selected="true"]:not([data-disabled="true"])',
+    );
+    if (item instanceof HTMLElement) item.click();
+  };
 
   const toggleValue = (option: string) => {
     if (mode === "single") {
@@ -69,7 +97,21 @@ export function SearchableDropdownQuestion({
             type="button"
             variant="caTrigger"
             size="caTrigger"
+            data-survey-dropdown=""
             aria-expanded={open}
+            onKeyDown={(event) => {
+              // Tab highlights this button. Enter opens the list, and Enter
+              // again chooses the highlighted name.
+              if (event.key !== "Enter" || event.repeat) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if (!open) {
+                openedWithKeyboard.current = true;
+                setOpen(true);
+                return;
+              }
+              selectHighlighted();
+            }}
             className={cn(
               "w-full justify-between gap-3 text-left font-normal",
               !selected.length && "text-ca-ink/50",
@@ -115,15 +157,46 @@ export function SearchableDropdownQuestion({
           // this height, so the last option is not hidden under the phone's browser bar.
           collisionPadding={{ top: 8, bottom: 12 }}
           onOpenAutoFocus={(event) => {
-            // Don't focus the search field on phones, or the keyboard steals the first option tap.
-            if (window.matchMedia("(max-width: 767px)").matches) {
-              event.preventDefault();
+            const fromKeyboard = openedWithKeyboard.current;
+            openedWithKeyboard.current = false;
+            // A tap on a phone must not focus the search field, or the keyboard
+            // covers the list and steals the first option tap.
+            if (!fromKeyboard) {
+              if (window.matchMedia("(max-width: 767px)").matches) {
+                event.preventDefault();
+              }
+              return;
             }
+            // Safari does not move focus into the popover on its own, so arrows
+            // and Enter would stay on the button and never reach the list.
+            event.preventDefault();
+            const content =
+              event.target instanceof HTMLElement ? event.target : null;
+            const input = content?.querySelector("input");
+            if (!(input instanceof HTMLInputElement)) return;
+            input.focus();
+            window.requestAnimationFrame(() => {
+              if (document.activeElement !== input) input.focus();
+            });
           }}
           className="flex max-h-(--radix-popover-content-available-height) flex-col overflow-hidden border-ca-option-border bg-[#efefef] p-0 text-ca-ink shadow-none"
           align="start"
         >
-          <Command className="h-auto max-h-full min-h-0 bg-[#efefef] text-ca-ink">
+          <Command
+            className="h-auto max-h-full min-h-0 bg-[#efefef] text-ca-ink"
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.repeat) return;
+              if (event.nativeEvent.isComposing) return;
+              const item = event.currentTarget.querySelector(
+                '[cmdk-item=""][data-selected="true"]:not([data-disabled="true"])',
+              );
+              if (!(item instanceof HTMLElement)) return;
+              // cmdk confirms with a custom event that Safari drops during
+              // keydown, including Shift+Enter. A click runs the same select.
+              event.preventDefault();
+              item.click();
+            }}
+          >
             <CommandInput
               placeholder="Search..."
               className="font-inter text-base md:text-lg text-ca-ink placeholder:text-ca-ink/40"
@@ -164,6 +237,14 @@ export function SearchableDropdownQuestion({
           </Command>
         </PopoverContent>
       </Popover>
+
+      <p className="hidden flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-light text-ca-ink/50 md:flex md:text-sm">
+        <span>press</span>
+        <ShortcutKey>{isMac ? "⇥" : "Tab"}</ShortcutKey>
+        <span>+</span>
+        <ShortcutKey>Enter</ShortcutKey>
+        <span>to open the list</span>
+      </p>
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </div>

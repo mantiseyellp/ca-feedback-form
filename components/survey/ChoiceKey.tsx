@@ -22,7 +22,9 @@ export function ChoiceKey({
     <Kbd
       aria-hidden
       className={cn(
-        "absolute top-1/2 left-2.5 h-6 min-w-6 -translate-y-1/2 rounded-[4px] border px-0 font-inter text-xs font-medium shadow-none md:left-3 md:h-7 md:min-w-7 md:text-sm",
+        // Key sat in the vertical middle of the whole tile:
+        // "absolute top-1/2 left-2.5 h-6 min-w-6 -translate-y-1/2 rounded-[4px] border px-0 font-inter text-xs font-medium shadow-none md:left-3 md:h-7 md:min-w-7 md:text-sm",
+        "h-6 min-w-6 shrink-0 rounded-[4px] border px-0 font-inter text-xs font-medium shadow-none md:h-7 md:min-w-7 md:text-sm",
         selected
           ? "border-ca-teal bg-ca-teal !text-white"
           : "border-ca-option-border bg-white !text-ca-ink/50",

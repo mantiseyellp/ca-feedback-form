@@ -10,6 +10,7 @@ export function ScaleQuestion({
   max = 10,
   lowLabel,
   highLabel,
+  itemClassName,
 }: {
   value?: number;
   onChange: (value: number) => void;
@@ -17,6 +18,7 @@ export function ScaleQuestion({
   max?: number;
   lowLabel?: string;
   highLabel?: string;
+  itemClassName?: string;
 }) {
   const values = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   const isNps = max - min >= 9;
@@ -61,7 +63,11 @@ export function ScaleQuestion({
           )}
         >
           {values.map((item) => (
-            <ToggleGroupItem key={item} value={String(item)}>
+            <ToggleGroupItem
+              key={item}
+              value={String(item)}
+              className={itemClassName}
+            >
               {item}
             </ToggleGroupItem>
           ))}

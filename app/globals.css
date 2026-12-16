@@ -191,8 +191,78 @@
   }
 }
 
-/* Question changes slide up. The header, progress, and footer stay put
-   because the root snapshot does not animate. */
+/* Question changes slide up. Durations match LEAVE_MS and ENTER_MS in
+   AnnualSurveyForm. The next question is not mounted until the leave
+   finishes, because Safari and iOS paint the incoming view-transition
+   snapshot immediately and only then fade the previous question out. */
+.survey-leave-forward,
+.survey-leave-back,
+.survey-enter-forward,
+.survey-enter-back {
+  pointer-events: none;
+}
+
+.survey-leave-forward {
+  animation: survey-leave-forward 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.survey-leave-back {
+  animation: survey-leave-back 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.survey-enter-forward {
+  animation: survey-enter-forward 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.survey-enter-back {
+  animation: survey-enter-back 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes survey-leave-forward {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-96px);
+  }
+}
+
+@keyframes survey-leave-back {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(96px);
+  }
+}
+
+@keyframes survey-enter-forward {
+  from {
+    opacity: 0;
+    transform: translateY(96px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes survey-enter-back {
+  from {
+    opacity: 0;
+    transform: translateY(-96px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header, progress, and footer stay put if a view transition still runs. */
 ::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -203,27 +273,9 @@
   pointer-events: none;
 }
 
-::view-transition-old(.survey-forward) {
-  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-out;
-}
-
-::view-transition-new(.survey-forward) {
-  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-in;
-}
-
-::view-transition-old(.survey-back) {
-  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-in reverse;
-}
-
-::view-transition-new(.survey-back) {
-  animation: 640ms cubic-bezier(0.87, 0, 0.13, 1) both survey-rise-out reverse;
-}
-
-/* Desktop nav shares the question timing only when its position changes. */
-@media (min-width: 768px) {
-  .survey-nav-anchor {
-    view-transition-name: survey-nav;
-  }
+/* Arrows and Contact us share the question timing only when their position changes. */
+.survey-nav-anchor {
+  view-transition-name: survey-nav;
 }
 
 ::view-transition-group(survey-nav) {
@@ -239,28 +291,21 @@
   animation: none;
 }
 
-@keyframes survey-rise-out {
-  to {
-    opacity: 0;
-    translate: 0 -96px;
-  }
-}
-
-@keyframes survey-rise-in {
-  from {
-    opacity: 0;
-    translate: 0 96px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(.survey-forward),
-  ::view-transition-new(.survey-forward),
-  ::view-transition-old(.survey-back),
-  ::view-transition-new(.survey-back),
+  .survey-leave-forward,
+  .survey-leave-back,
+  .survey-enter-forward,
+  .survey-enter-back,
   ::view-transition-group(survey-nav) {
     animation: none;
   }
+}
+
+/* Safari does not paint the focus-visible ring on this button, so Tab
+   looked like it did nothing. Kept outside Tailwind's layers so the ring wins. */
+button[data-survey-dropdown]:focus {
+  border-color: var(--ca-teal);
+  box-shadow: 0 0 0 3px rgb(19 162 143 / 40%);
 }
 
 /* Stop the tall Safari bleed layer from adding a second page scroll. */

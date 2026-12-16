@@ -64,9 +64,25 @@ export function TextInputQuestion({
   }, [multiline]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (event.key !== "Enter") return;
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
     if (multiline && event.shiftKey) return;
-    if (event.nativeEvent.isComposing) return;
+
+    // Last question: Enter does nothing. Shift+Enter already broke the line above.
+    // Ctrl/Cmd+Enter submits.
+    if (actionLabel === "Submit") {
+      event.preventDefault();
+      if (
+        event.repeat ||
+        event.altKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        isSubmitting
+      ) {
+        return;
+      }
+      onAction();
+      return;
+    }
+
     event.preventDefault();
     onAction();
   };
@@ -99,6 +115,7 @@ export function TextInputQuestion({
       )}
       {multiline ? (
         <p className="hidden flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-light text-ca-ink/50 md:flex md:text-sm">
+          <span>press</span>
           <ShortcutKey>Shift</ShortcutKey>
           <span>+</span>
           <ShortcutKey>Enter</ShortcutKey>
@@ -113,6 +130,20 @@ export function TextInputQuestion({
           size="caCta"
           className="relative disabled:opacity-100"
           onClick={onAction}
+          onKeyDown={(event) => {
+            if (actionLabel !== "Submit" || event.key !== "Enter") return;
+            event.preventDefault();
+            if (
+              event.repeat ||
+              event.altKey ||
+              event.shiftKey ||
+              !(event.metaKey || event.ctrlKey) ||
+              isSubmitting
+            ) {
+              return;
+            }
+            onAction();
+          }}
           disabled={isSubmitting}
           aria-busy={isSubmitting}
           aria-label={isSubmitting ? "Submitting" : actionLabel}
@@ -130,6 +161,7 @@ export function TextInputQuestion({
             <ShortcutKey>{isMac ? "⌘" : "Ctrl"}</ShortcutKey>
             <span>+</span>
             <ShortcutKey>Enter</ShortcutKey>
+            <span>to submit</span>
           </p>
         ) : null}
       </div>

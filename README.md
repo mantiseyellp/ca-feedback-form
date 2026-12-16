@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 16 Dec 2026 (Manasi)
+
+- Animation fixes to avoid the question overlap issue that was happening to safari
+- Dropdown: Tab highlights Select from list on Safari the same way as Chrome, then Enter opens the list
+- Desktop only, under the dropdown: ⇥ + Enter on Mac and Tab + Enter on Windows. Hidden on phones
+- Sending classnames to the tiles options so that we can send different font sizes for each
+- Choicelabel component added
+
 ## 15 Dec 2026 (Manasi)
 
 - Added shadcn Kbd shortcuts: letter keys select tiles, number keys select a scale, Shift + Enter adds a line break (desktop only)

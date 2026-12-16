@@ -124,15 +124,15 @@ export function SurveyShell({
             {/* Shell is 20px. Extra 24px here makes the question block 44px on mobile. */}
             <div className="w-full px-6 md:px-0">{children}</div>
           </div>
-          {/* Mobile only: buttons sit near Contact us, with 48px still between them. */}
+        </div>
+
+        {/* Buttons and Contact us travel together when a taller or shorter
+            screen moves them. Same position means no motion. */}
+        <div className="survey-nav-anchor flex shrink-0 flex-col items-center md:gap-14">
+          {/* Mobile: 32px above the buttons, 48px between them and Contact us. */}
           <div className="flex shrink-0 justify-center pt-8 pb-12 md:hidden">
             {navigation}
           </div>
-        </div>
-
-        {/* Desktop only: the buttons and Contact us travel together when a
-            taller or shorter screen moves them. Same position means no motion. */}
-        <div className="survey-nav-anchor flex shrink-0 flex-col items-center md:gap-14">
           <div className="hidden md:block">{navigation}</div>
           <SupportFooter theme="light" />
         </div>

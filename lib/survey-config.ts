@@ -20,41 +20,46 @@ export const THANK_YOU_COPY = {
   cta: "Visit our website",
 };
 
-export const SERVICE_OPTIONS = [
-  "Private Wealth Management",
-  "Family Office",
-  "Estate Planning",
-  "Real Estate Advisory",
-  "Investment Banking",
-  "Lending Solutions",
-  "Insurance Solutions",
-  "Immigration Services",
-  "Investination India",
-] as const;
+export const SERVICE_OPTIONS: readonly TileOption[] = [
+  { label: "Private Wealth Management" , className: "md:text-lg"},
+  { label: "Family Office",className: "md:text-lg" },
+  { label: "Estate Planning",className: "md:text-lg" },
+  { label: "Real Estate Advisory",className: "md:text-lg" },
+  { label: "Investment Banking",className: "md:text-lg" },
+  { label: "Lending Solutions",className: "md:text-lg" },
+  { label: "Insurance Solutions",className: "md:text-lg" },
+  { label: "Immigration Services",className: "md:text-lg" },
+  { label: "Investination India",className: "md:text-lg" },
+];
 
-export const OTHER_FIRM_OPTIONS = [
-  "Private Wealth Management",
-  "Family Office",
-  "Estate Planning",
-  "Real Estate Advisory",
-  "Investment Banking",
-  "Lending Solutions",
-  "Insurance Solutions",
-  "Immigration Services",
-  "Investments with another wealth manager or private bank",
-  "None",
-] as const;
+export const OTHER_FIRM_OPTIONS: readonly TileOption[] = [
+  { label: "Private Wealth Management",className: "md:text-lg" },
+  { label: "Family Office",className: "md:text-lg" },
+  { label: "Estate Planning",className: "md:text-lg" },
+  { label: "Real Estate Advisory",className: "md:text-lg" },
+  { label: "Investment Banking",className: "md:text-lg" },
+  { label: "Lending Solutions",className: "md:text-lg" },
+  { label: "Insurance Solutions",className: "md:text-lg" },
+  { label: "Immigration Services",className: "md:text-lg" },
+  {
+    label: "Investments with another wealth manager or private bank",
+    // 24px and 18px spill out of the tile. 16px stays inside.
+    className: "md:text-base md:leading-tight leading-tight",
+  },
+  { label: "None",className: "md:text-lg" },
+];
 
-export const NEXT_12_MONTHS_OPTIONS = [
-  "Succession or estate planning",
-  "Involving the next generation",
-  "Buying or selling property",
-  "Borrowing against assets",
-  "Insurance cover",
-  "Selling a business or raising capital",
-  "Investing or relocating abroad",
-  "None",
-] as const;
+// Longer lines use 20px on desktop. 24px spills out of the tile.
+export const NEXT_12_MONTHS_OPTIONS: readonly TileOption[] = [
+  { label: "Succession or estate planning", className: "md:text-base"  },
+  { label: "Involving the next generation", className: "md:text-lg" },
+  { label: "Buying or selling property", className: "md:text-lg" },
+  { label: "Borrowing against assets",className: "md:text-lg" },
+  { label: "Insurance cover",className: "md:text-lg" },
+  { label: "Selling a business or raising capital", className: "md:text-base md:leading-tight leading-tight" },
+  { label: "Investing or relocating abroad", className: "md:text-base " },
+  { label: "None",className: "md:text-lg" },
+];
 
 export const surveySchema = z.object({
   clientName: z.string().min(1, "Please enter your name"),
@@ -108,6 +113,22 @@ export type QuestionType =
   | "dropdown-single"
   | "dropdown-multiple";
 
+/** Tile copy plus optional text classes. Omitted className keeps 16px mobile / 24px desktop. */
+export type TileOption = {
+  label: string;
+  className?: string;
+};
+
+export type SurveyOption = string | TileOption;
+
+export function optionLabel(option: SurveyOption) {
+  return typeof option === "string" ? option : option.label;
+}
+
+export function optionClassName(option: SurveyOption) {
+  return typeof option === "string" ? undefined : option.className;
+}
+
 export type SurveyQuestion = {
   id: string;
   field: keyof SurveyValues;
@@ -116,7 +137,9 @@ export type SurveyQuestion = {
   prompt: string;
   type: QuestionType;
   required: boolean;
-  options?: readonly string[];
+  options?: readonly SurveyOption[];
+  /** Numbered scale boxes. Omitted keeps the current mobile and desktop type. */
+  scaleItemClassName?: string;
   placeholder?: string;
   multiline?: boolean;
   helper?: string;
@@ -144,7 +167,8 @@ export const QUESTIONS: SurveyQuestion[] = [
     prompt: "What is your name?",
     type: "text",
     required: true,
-    placeholder: "Full name",
+    // placeholder: "Full name",
+    placeholder: "Jane Doe",
     actionLabel: "Ok",
   },
   {
@@ -155,7 +179,11 @@ export const QUESTIONS: SurveyQuestion[] = [
     prompt: "What is the duration of your association with us?",
     type: "single",
     required: true,
-    options: ["Less than 1 year", "1 – 5 Years", "More than 5 Years"],
+    options: [
+      { label: "Less than 1 year",className: "md:text-lg" },
+      { label: "1 – 5 Years",className: "md:text-lg" },
+      { label: "More than 5 Years",className: "md:text-lg" },
+    ],
   },
   {
     id: "q2",
@@ -217,7 +245,12 @@ export const QUESTIONS: SurveyQuestion[] = [
       "In the past 12 months, how often did your Relationship Manager contact you on their own initiative?",
     type: "single",
     required: true,
-    options: ["Monthly or more", "Every quarter", "Once or twice", "Not at all"],
+    options: [
+      { label: "Monthly or more",className: "md:text-lg" },
+      { label: "Every quarter",className: "md:text-lg" },
+      { label: "Once or twice",className: "md:text-lg" },
+      { label: "Not at all",className: "md:text-lg" },
+    ],
   },
   {
     id: "q6",
@@ -227,7 +260,11 @@ export const QUESTIONS: SurveyQuestion[] = [
     prompt: "Was that level of contact right for you?",
     type: "single",
     required: true,
-    options: ["Too little", "About right", "Too much"],
+    options: [
+      { label: "Too little",className: "md:text-lg" },
+      { label: "About right",className: "md:text-lg" },
+      { label: "Too much",className: "md:text-lg" },
+    ],
   },
   {
     id: "q7",
@@ -238,7 +275,13 @@ export const QUESTIONS: SurveyQuestion[] = [
       "When you raised a request or we agreed on an action, did we follow it through?",
     type: "single",
     required: true,
-    options: ["Always", "Mostly", "Sometimes", "Rarely", "I didn’t raise any"],
+    options: [
+      { label: "Always",className: "md:text-lg" },
+      { label: "Mostly",className: "md:text-lg" },
+      { label: "Sometimes",className: "md:text-lg" },
+      { label: "Rarely",className: "md:text-lg" },
+      { label: "I didn’t raise any",className: "md:text-lg" },
+    ],
   },
   {
     id: "q8",
@@ -249,7 +292,11 @@ export const QUESTIONS: SurveyQuestion[] = [
       "Did you have a formal portfolio or goals review with us in the past 12 months?",
     type: "single",
     required: true,
-    options: ["Yes, more than once", "Yes, once", "No"],
+    options: [
+      { label: "Yes, more than once",className: "md:text-lg" },
+      { label: "Yes, once",className: "md:text-lg" },
+      { label: "No",className: "md:text-lg" },
+    ],
   },
   {
     id: "q9",
@@ -261,12 +308,12 @@ export const QUESTIONS: SurveyQuestion[] = [
     type: "single",
     required: true,
     options: [
-      "Ahead of goals",
-      "On track",
-      "Slightly behind",
-      "Well behind",
-      "No goals were agreed",
-      "Not sure",
+      { label: "Ahead of goals",className: "md:text-lg" },
+      { label: "On track",className: "md:text-lg" },
+      { label: "Slightly behind",className: "md:text-lg" },
+      { label: "Well behind",className: "md:text-lg" },
+      { label: "No goals were agreed",className: "md:text-lg" },
+      { label: "Not sure",className: "md:text-lg" },
     ],
   },
   {
@@ -335,7 +382,12 @@ export const QUESTIONS: SurveyQuestion[] = [
       "Over the next 12 months, do you expect the share of your family’s wealth with us to…",
     type: "single",
     required: true,
-    options: ["Increase", "Stay the same", "Decrease", "Not sure"],
+    options: [
+      { label: "Increase",className: "md:text-lg" },
+      { label: "Stay the same",className: "md:text-lg" },
+      { label: "Decrease",className: "md:text-lg" },
+      { label: "Not sure",className: "md:text-lg" },
+    ],
   },
   {
     id: "q15",
