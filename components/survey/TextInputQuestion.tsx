@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 
-function useIsMac() {
+function useIsMobile() {
   return React.useSyncExternalStore(
-    () => () => {},
-    () =>
-      /Mac|iPhone|iPad/.test(navigator.platform) ||
-      navigator.userAgent.includes("Mac"),
+    (onChange) => {
+      const query = window.matchMedia("(max-width: 767px)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 767px)").matches,
     () => false,
   );
 }
@@ -30,6 +32,7 @@ export function TextInputQuestion({
   onChange,
   onAction,
   placeholder = "Type your answer here...",
+  mobilePlaceholder,
   actionLabel = "Ok",
   isSubmitting = false,
   error,
@@ -39,14 +42,16 @@ export function TextInputQuestion({
   onChange: (value: string) => void;
   onAction: () => void;
   placeholder?: string;
+  mobilePlaceholder?: string;
   actionLabel?: "Ok" | "Submit";
   isSubmitting?: boolean;
   error?: string;
   multiline?: boolean;
 }) {
-  const isMac = useIsMac();
   const areaRef = React.useRef<HTMLTextAreaElement>(null);
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const isMobile = useIsMobile();
+  const shownPlaceholder =
+    mobilePlaceholder && isMobile ? mobilePlaceholder : placeholder;
 
   const grow = React.useCallback(() => {
     const area = areaRef.current;
@@ -59,31 +64,13 @@ export function TextInputQuestion({
     if (multiline) grow();
   }, [grow, multiline, value]);
 
-  React.useEffect(() => {
-    (multiline ? areaRef.current : inputRef.current)?.focus();
-  }, [multiline]);
-
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    // Shift+Enter keeps the line break on a long answer.
     if (multiline && event.shiftKey) return;
 
-    // Last question: Enter does nothing. Shift+Enter already broke the line above.
-    // Ctrl/Cmd+Enter submits.
-    if (actionLabel === "Submit") {
-      event.preventDefault();
-      if (
-        event.repeat ||
-        event.altKey ||
-        !(event.metaKey || event.ctrlKey) ||
-        isSubmitting
-      ) {
-        return;
-      }
-      onAction();
-      return;
-    }
-
     event.preventDefault();
+    if (event.repeat || event.altKey || isSubmitting) return;
     onAction();
   };
 
@@ -94,7 +81,7 @@ export function TextInputQuestion({
           ref={areaRef}
           value={value}
           rows={1}
-          placeholder={placeholder}
+          placeholder={shownPlaceholder}
           disabled={isSubmitting}
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(event.target.value)}
@@ -103,11 +90,10 @@ export function TextInputQuestion({
         />
       ) : (
         <Input
-          ref={inputRef}
           variant="underline"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
+          placeholder={shownPlaceholder}
           onKeyDown={onKeyDown}
           aria-invalid={Boolean(error)}
           disabled={isSubmitting}
@@ -130,20 +116,6 @@ export function TextInputQuestion({
           size="caCta"
           className="relative disabled:opacity-100"
           onClick={onAction}
-          onKeyDown={(event) => {
-            if (actionLabel !== "Submit" || event.key !== "Enter") return;
-            event.preventDefault();
-            if (
-              event.repeat ||
-              event.altKey ||
-              event.shiftKey ||
-              !(event.metaKey || event.ctrlKey) ||
-              isSubmitting
-            ) {
-              return;
-            }
-            onAction();
-          }}
           disabled={isSubmitting}
           aria-busy={isSubmitting}
           aria-label={isSubmitting ? "Submitting" : actionLabel}
@@ -155,15 +127,6 @@ export function TextInputQuestion({
             <LoaderCircle className="absolute size-4 animate-spin md:size-6" />
           ) : null}
         </Button>
-        {actionLabel === "Submit" ? (
-          <p className="hidden items-center gap-x-1.5 text-xs font-light text-ca-ink/50 md:flex md:text-sm">
-            <span>press</span>
-            <ShortcutKey>{isMac ? "⌘" : "Ctrl"}</ShortcutKey>
-            <span>+</span>
-            <ShortcutKey>Enter</ShortcutKey>
-            <span>to submit</span>
-          </p>
-        ) : null}
       </div>
     </div>
   );

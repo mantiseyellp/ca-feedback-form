@@ -141,6 +141,8 @@ export type SurveyQuestion = {
   /** Numbered scale boxes. Omitted keeps the current mobile and desktop type. */
   scaleItemClassName?: string;
   placeholder?: string;
+  /** Phone-only placeholder. Desktop keeps `placeholder`. */
+  mobilePlaceholder?: string;
   multiline?: boolean;
   helper?: string;
   scaleMin?: number;
@@ -208,6 +210,7 @@ export const QUESTIONS: SurveyQuestion[] = [
     required: false,
     // placeholder: "Optional",
     placeholder: "Type your answer here...",
+    mobilePlaceholder: "Optional",
     multiline: true,
     actionLabel: "Ok",
   },
@@ -399,6 +402,7 @@ export const QUESTIONS: SurveyQuestion[] = [
     required: false,
     // placeholder: "Optional",
     placeholder: "Type your answer here...",
+    mobilePlaceholder: "Optional",
     multiline: true,
     actionLabel: "Submit",
   },

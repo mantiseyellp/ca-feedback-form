@@ -293,13 +293,14 @@ export function AnnualSurveyForm() {
           Boolean(target.closest("[data-slot='command']")));
 
       if (event.key === "Enter" && isLastStep) {
-        // Plain Enter does nothing. Shift+Enter breaks the line in the field.
-        // Ctrl/Cmd+Enter submits, and the field handles that while it is focused.
+        // The field submits on Enter. Shift+Enter breaks the line.
         if (typing) {
           if (!(event.shiftKey && !modifier)) event.preventDefault();
           return;
         }
-        if (!modifier) return;
+        // The Submit button's own click handles Enter while it is focused.
+        if (target instanceof HTMLElement && target.closest("button")) return;
+        if (event.shiftKey) return;
         event.preventDefault();
         handleNext();
         return;
@@ -348,6 +349,10 @@ export function AnnualSurveyForm() {
           target.closest("[data-survey-dropdown]");
         // Enter on the dropdown opens it. Arrows and Enter then belong to the list.
         if (dropdownTrigger) return;
+        // The Ok button's click already advances. Handling Enter here too would skip a question.
+        if (target instanceof HTMLElement && target.closest("[data-survey-ok]")) {
+          return;
+        }
 
         event.preventDefault();
         handleNext();
@@ -407,12 +412,46 @@ export function AnnualSurveyForm() {
       }
     };
 
+    const onArrowKey = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      if (event.altKey || event.metaKey || event.ctrlKey || event.repeat) return;
+      // Phones have no up and down keys. This only mirrors the desktop buttons.
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
+
+      const arrowTarget = event.target;
+      const dropdownOpen = Boolean(
+        document.querySelector('[data-survey-dropdown][aria-expanded="true"]'),
+      );
+      const inList =
+        arrowTarget instanceof HTMLElement &&
+        Boolean(arrowTarget.closest("[data-slot='command']"));
+      // An open list keeps the arrows for its own options.
+      if (dropdownOpen || inList) return;
+
+      // A long answer uses the arrows to move between lines. A single-line
+      // field does not, so those arrows still move between questions.
+      const inMultiline =
+        arrowTarget instanceof HTMLElement &&
+        (arrowTarget.tagName === "TEXTAREA" || arrowTarget.isContentEditable);
+      if (inMultiline) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "ArrowUp") handlePrev();
+      else if (!isLastStep) handleNext();
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onArrowKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onArrowKey, true);
+    };
   }, [
     clearAdvance,
     commitAnswer,
     handleNext,
+    handlePrev,
     isLastStep,
     question,
     scheduleAdvance,
@@ -484,6 +523,7 @@ export function AnnualSurveyForm() {
           <SingleSelectQuestion
             value={typeof fieldValue === "string" ? fieldValue : ""}
             options={question.options ?? []}
+            error={error ?? undefined}
             onChange={(value) => {
               commitAnswer(question.field, value);
               if (value) scheduleAdvance();
@@ -500,7 +540,9 @@ export function AnnualSurveyForm() {
             value={Array.isArray(fieldValue) ? fieldValue : []}
             options={question.options ?? []}
             exclusiveOption={question.exclusiveOption}
+            error={error ?? undefined}
             onChange={(value) => commitAnswer(question.field, value)}
+            onAction={handleNext}
           />
         ) : null}
 
@@ -512,6 +554,7 @@ export function AnnualSurveyForm() {
             lowLabel={question.scaleLowLabel}
             highLabel={question.scaleHighLabel}
             itemClassName={question.scaleItemClassName}
+            error={error ?? undefined}
             onChange={(value) => {
               commitAnswer(question.field, value);
               scheduleAdvance();
@@ -523,6 +566,7 @@ export function AnnualSurveyForm() {
           <TextInputQuestion
             value={typeof fieldValue === "string" ? fieldValue : ""}
             placeholder={question.placeholder}
+            mobilePlaceholder={question.mobilePlaceholder}
             actionLabel={question.actionLabel}
             isSubmitting={isSubmitting}
             multiline={question.multiline}
@@ -562,12 +606,6 @@ export function AnnualSurveyForm() {
           />
         ) : null}
 
-        {error &&
-        question.type !== "text" &&
-        question.type !== "dropdown-single" &&
-        question.type !== "dropdown-multiple" ? (
-          <p className="text-sm text-destructive">{error}</p>
-        ) : null}
       </div>
     </SurveyShell>
   );

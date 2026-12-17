@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 17 Dec 2026 (Manasi)
+
+- Added up-down arrow key navigation for up-down chevron buttons
+- Changed the basepath to /csat/annual-survey
+- Auto focus removed from text inputs
+- Removed cmd + enter text from last question
+- Fixed the gap above the error messages for single select options & scaled options
+- Changed the placeholder to 'Optional' only for mobile view 
+
+
 ## 16 Dec 2026 (Manasi)
 
 - Animation fixes to avoid the question overlap issue that was happening to safari

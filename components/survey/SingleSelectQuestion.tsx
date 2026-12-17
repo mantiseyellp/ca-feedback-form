@@ -11,20 +11,20 @@ export function SingleSelectQuestion({
   onChange,
   onReselect,
   options,
+  error,
 }: {
   value: string;
   onChange: (value: string) => void;
   onReselect?: () => void;
   options: readonly SurveyOption[];
+  error?: string;
 }) {
   return (
+    <div className="flex w-full max-w-[960px] flex-col items-start gap-4">
     <RadioGroup
       value={value}
       onValueChange={onChange}
-      className={cn(
-        "grid w-full max-w-[960px] gap-3",
-        choiceGridColumns(options.length),
-      )}
+      className={cn("grid w-full gap-3", choiceGridColumns(options.length))}
     >
       {options.map((option, index) => {
         const label = optionLabel(option);
@@ -61,5 +61,7 @@ export function SingleSelectQuestion({
         );
       })}
     </RadioGroup>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+    </div>
   );
 }

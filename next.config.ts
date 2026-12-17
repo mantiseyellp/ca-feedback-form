@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
-/** Matches the live survey URL: https://clientassociates.com/clientsurvey/ */
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "/clientsurvey";
+/** Previous live survey URL: https://clientassociates.com/clientsurvey/ */
+// const basePath = "/clientsurvey";
+
+/** Matches the live survey URL: https://clientassociates.com/csat/annual-survey/ */
+const basePath = "/csat/annual-survey";
 
 const nextConfig: NextConfig = {
   // Phone testing goes through ngrok. Dev JS is blocked for any other host,

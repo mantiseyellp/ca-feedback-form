@@ -1,7 +1,9 @@
 "use client";
 
 import { Progress } from "@/components/ui/progress";
-import { SectionChevronIcon } from "@/components/survey/SectionChevronIcon";
+// Section title used to sit beside a chevron. The mark is commented out so the
+// title stays centered on its own.
+// import { SectionChevronIcon } from "@/components/survey/SectionChevronIcon";
 import { StepNavigation } from "@/components/survey/StepNavigation";
 import { SupportFooter } from "@/components/survey/SupportFooter";
 import { SECTIONS } from "@/lib/survey-config";
@@ -83,9 +85,9 @@ export function SurveyShell({
           />
 
           <header className="flex flex-col items-center">
-            <div className="flex items-center gap-1.5 text-center text-base font-semibold md:text-[26px]">
+            <div className="flex items-center justify-center text-center text-base font-semibold md:text-[26px]">
               <span>{currentSection.title}</span>
-              <SectionChevronIcon className="size-[18px] md:size-[21px] shrink-0" />
+              {/* <SectionChevronIcon className="size-[18px] md:size-[21px] shrink-0" /> */}
             </div>
             <p className="ca-eyebrow mt-1">
               Section {String(sectionIndex + 1).padStart(2, "0")}/
